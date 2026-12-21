@@ -63,7 +63,7 @@ const SEEDED_TRAVELER_ALIGNMENT = {
   "10/31/26|Andreas|Judge": "Good",
 };
 
-const VIEWS = ["home", "rankings", "tiers", "players", "awards", "games", "stats", "events", "gallery", "about"];
+const VIEWS = ["home", "rankings", "tiers", "players", "awards", "games", "stats", "events", "gallery", "about", "privacy", "terms"];
 
 const AWARDS = [
   { key: "mangoNectar", name: "Mango Nectar", short: "Nectar", blurb: "MVP", cls: "nectar" },
@@ -127,19 +127,22 @@ async function init() {
   drawSky();
   startClock();
 
+  state.view = viewFromHash();
   try {
-    const source = await loadSupabaseState() || await loadStaticState();
-    state.databaseAvailable = source.backend === "supabase";
-    state.roster = source.roster;
-    state.games = source.games.map(withAwards);
-    setProfiles(source.players);
-    state.events = source.events;
-    state.photos = source.photos;
-    if (state.databaseAvailable && db.currentUser() && await db.isEditor()) state.editor = db.currentUser();
-    seedOracle();
-    rebuild();
-    applyRuntimeMode();
-    route();
+    // Repeat visits draw straight away from the last copy of the data, then
+    // swap in fresh data if anything changed.
+    const cached = readCache();
+    if (cached) applySource(cached);
+    const fresh = await loadSupabaseState();
+    if (fresh) {
+      if (!cached || dataKey(cached) !== dataKey(fresh)) applySource(fresh);
+    } else if (cached) {
+      state.databaseAvailable = false;
+      applyRuntimeMode();
+    } else {
+      applySource(await loadStaticState());
+    }
+    checkEditor();
   } catch (error) {
     console.error(error);
     els.main.innerHTML = `<section class="view is-active"><div class="panel empty-state">Unable to load game data. Confirm that <code>${GAMES_SHEET_JSON}</code> or <code>${escapeHtml(RECORD_CSV)}</code> was deployed with the site, then reload the page.</div></section>`;
@@ -147,6 +150,68 @@ async function init() {
 }
 
 /* ---------------------------------------------------------------- loading */
+
+let routed = false;
+
+function applySource(source) {
+  state.databaseAvailable = source.backend === "supabase";
+  state.roster = source.roster;
+  state.games = source.games.map(withAwards);
+  setProfiles(source.players);
+  state.events = source.events;
+  state.photos = source.photos;
+  if (!routed) seedOracle();
+  rebuild();
+  if (!routed) {
+    routed = true;
+    route();
+  }
+}
+
+async function checkEditor() {
+  if (!state.databaseAvailable || !db.currentUser()) return;
+  if (await db.isEditor()) {
+    state.editor = db.currentUser();
+    applyRuntimeMode();
+  }
+}
+
+const CACHE_KEY = "botc.data.v1";
+
+function readCache() {
+  if (!db.supabaseEnabled) return null;
+  try {
+    const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+    return cached?.project === db.projectUrl && cached.source?.games?.length ? cached.source : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCache() {
+  if (!state.databaseAvailable) return;
+  const source = { backend: "supabase", roster: state.roster, games: state.games, players: [...state.profiles.values()], events: state.events, photos: state.photos };
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ project: db.projectUrl, source }));
+  } catch {
+    // Storage full or blocked: the next visit just waits for the network.
+  }
+}
+
+function dataKey(source) {
+  const by = key => (a, b) => String(a[key]).localeCompare(String(b[key]));
+  return JSON.stringify([
+    source.roster, source.games,
+    [...source.players].sort(by("name")), [...source.events].sort(by("id")), [...source.photos].sort(by("id")),
+  ]);
+}
+
+function viewFromHash() {
+  const head = decodeURIComponent(location.hash.replace(/^#/, "")).split("/")[0];
+  if (head === "player") return "players";
+  if (head === "game") return "games";
+  return VIEWS.includes(head) ? head : "home";
+}
 
 // Supabase is the live database. Without it (not configured, unreachable, or
 // not seeded yet) the site runs read-only from the committed snapshots.
@@ -416,6 +481,7 @@ function route() {
 }
 
 function setView(view) {
+  ensureRendered(view);
   const changed = state.view !== view;
   state.view = view;
   document.querySelectorAll("[data-view]").forEach(panel => panel.classList.toggle("is-active", panel.dataset.view === view));
@@ -455,21 +521,46 @@ function rebuild() {
   if (!state.model.playerByName.has(nameKey(state.compare[1]))) state.compare[1] = state.model.leaderboard.at(-1)?.name || "";
   renderAll();
   applyRuntimeMode();
+  writeCache();
+}
+
+// Each view renders when it is shown; the rest fill in while the browser is idle.
+const VIEW_RENDERERS = {
+  home: () => renderHome(),
+  rankings: () => renderRankings(),
+  tiers: () => renderTiers(),
+  players: () => renderRoster(),
+  awards: () => renderAwards(),
+  games: () => { renderGameFilters(); renderGames(); },
+  stats: () => renderStatistics(),
+  events: () => renderEvents(),
+  gallery: () => renderGallery(),
+  about: () => renderAbout(),
+  datalists: () => renderDatalists(),
+};
+const staleViews = new Set();
+let idleRender = 0;
+
+function ensureRendered(view) {
+  if (!staleViews.delete(view)) return;
+  VIEW_RENDERERS[view]?.();
+}
+
+function renderRestWhenIdle() {
+  if (idleRender) return;
+  const idle = window.requestIdleCallback || (callback => window.setTimeout(() => callback({ timeRemaining: () => 10 }), 60));
+  const step = deadline => {
+    idleRender = 0;
+    while (staleViews.size && deadline.timeRemaining() > 4) ensureRendered(staleViews.values().next().value);
+    if (staleViews.size) idleRender = idle(step);
+  };
+  idleRender = idle(step);
 }
 
 function renderAll() {
-  renderDatalists();
-  renderHome();
-  renderRankings();
-  renderTiers();
-  renderRoster();
-  renderAwards();
-  renderGameFilters();
-  renderGames();
-  renderStatistics();
-  renderEvents();
-  renderGallery();
-  renderAbout();
+  Object.keys(VIEW_RENDERERS).forEach(view => staleViews.add(view));
+  ensureRendered(state.view);
+  renderRestWhenIdle();
   document.querySelectorAll("[data-setting]").forEach(node => {
     const value = RATING_SETTINGS[node.dataset.setting];
     if (value !== undefined) node.textContent = String(value);
@@ -664,11 +755,17 @@ function legendCard(p, isNight) {
     ? `<span class="legend-number legend-infinity">∞</span><small>Divine rating</small>`
     : `<span class="legend-number" data-count="${Math.round(p.chess)}">${fmtInt(p.chess)}</span><small>Chess Elo</small>`;
   return `
-    <div class="legend-emblem">${sigilSvg(p.name, 92)}</div>
+    <div class="legend-emblem">${legendPortrait(p.name, isNight)}</div>
     <h2 class="legend-name">${escapeHtml(p.name)}</h2>
     <p class="legend-title">${escapeHtml(title)}</p>
     <div class="legend-figure">${figure}</div>
     <a class="button ${isNight ? "button-moon" : "button-gold"}" href="#player/${encodeURIComponent(p.name)}" data-player="${escapeHtml(p.name)}">Profile</a>`;
+}
+
+function legendPortrait(name, isNight) {
+  const url = photoUrl(name);
+  if (!url) return sigilSvg(name, 92);
+  return `<span class="legend-portrait"><img class="avatar" src="${escapeHtml(url)}" alt="" width="104" height="104" decoding="async"><span class="legend-badge">${isNight ? moonSigil(38) : sunSigil(38)}</span></span>`;
 }
 
 function renderCompare() {
@@ -735,9 +832,9 @@ function renderRivalry(day, night) {
     <table class="tape">
       <thead>
         <tr>
-          <th scope="col" class="tape-day"><span class="tape-name">${escapeHtml(day.name)}${sigilSvg(day.name, 32)}</span></th>
+          <th scope="col" class="tape-day"><span class="tape-name">${escapeHtml(day.name)}${avatar(day.name, 32)}</span></th>
           <th scope="col"><span class="visually-hidden">Stat</span></th>
-          <th scope="col" class="tape-night"><span class="tape-name">${sigilSvg(night.name, 32)}${escapeHtml(night.name)}</span></th>
+          <th scope="col" class="tape-night"><span class="tape-name">${avatar(night.name, 32)}${escapeHtml(night.name)}</span></th>
         </tr>
       </thead>
       <tbody>
@@ -829,7 +926,7 @@ function renderEloBoard() {
     return `
       <div class="board-row ${legendClass(p.name)} ${p.provisional ? "is-provisional" : ""}" role="button" tabindex="0" data-player="${escapeHtml(p.name)}">
         <span class="board-rank">${p.rank}</span>
-        <span class="board-sigil">${sigilSvg(p.name, 34)}</span>
+        <span class="board-sigil">${avatar(p.name, 34)}</span>
         <span class="board-name"><strong>${escapeHtml(p.name)}</strong><small>${escapeHtml(p.title)} · ${p.wins}–${p.losses}${p.provisional ? " · provisional" : ""}</small></span>
         <span class="board-bar"><i style="--w:${width.toFixed(1)}%"></i></span>
         <span class="board-value">${fmtInt(value(p))}${range}</span>
@@ -844,7 +941,7 @@ function renderAuraBoard() {
   els.auraBoard.innerHTML = board.map(p => `
     <div class="board-row aura-row ${legendClass(p.name)}" role="button" tabindex="0" data-player="${escapeHtml(p.name)}">
       <span class="board-rank">${p.rank}</span>
-      <span class="board-sigil">${sigilSvg(p.name, 34)}</span>
+      <span class="board-sigil">${avatar(p.name, 34)}</span>
       <span class="board-name"><strong>${escapeHtml(p.name)}</strong><small>+${fmtInt(p.aboveStart)} × ${plural(p.games, "game")}</small></span>
       <span class="board-bar aura-bar"><i style="--w:${Math.max(2, p.auraShare * 100).toFixed(1)}%"></i></span>
       <span class="board-value">${fmtInt(p.aura)}<small class="range">${fmtPct(p.auraShare)} of #1</small></span>
@@ -866,7 +963,7 @@ function renderLeaderTable() {
   els.leaderTable.querySelector("tbody").innerHTML = rows.map(p => `
     <tr data-player="${escapeHtml(p.name)}" tabindex="0" class="${legendClass(p.name)}">
       <td>${p.rank}</td>
-      <td><span class="cell-player">${sigilSvg(p.name, 24)}${escapeHtml(p.name)}</span></td>
+      <td><span class="cell-player">${avatar(p.name, 24)}${escapeHtml(p.name)}</span></td>
       <td class="num">${fmtInt(p.chess)}</td>
       <td>${escapeHtml(p.title)}</td>
       <td class="num">${p.games}</td>
@@ -927,7 +1024,7 @@ function renderTiers() {
   els.upsetTiers.innerHTML = tierRows(m.upsets, p => tierChip(p, fmtPct(p.upsetRate), `${p.upsetWins} of ${p.underdogGames} as underdog`, `${p.name}\n${p.upsetWins} upset wins in ${p.underdogGames} underdog games\nBase Elo ${fmtInt(p.elo)}`));
   els.duoTiers.innerHTML = tierRows(m.duoBoard, d => `
     <span class="chip chip-duo" role="button" tabindex="0" data-duo="${escapeHtml(`${d.a}|${d.b}`)}" data-tip="${escapeHtml(`${d.name}\n${d.wins}–${d.losses} together (${fmtPct(d.winRate)})\nElo expected ${fmtPct(d.expectedRate)}`)}">
-      <span class="duo-sigils">${sigilSvg(d.a, 26)}${sigilSvg(d.b, 26)}</span>
+      <span class="duo-sigils">${avatar(d.a, 26)}${avatar(d.b, 26)}</span>
       <span class="chip-text"><strong>${escapeHtml(d.a)} + ${escapeHtml(d.b)}</strong><small>${d.wins}–${d.losses} · ${fmtPct(d.winRate)}</small></span>
       <span class="chip-badge ${d.vsExpected >= 0 ? "up" : "down"}">${fmtSigned(d.vsExpected)}</span>
     </span>`);
@@ -988,7 +1085,7 @@ function trustMark(value) {
 }
 
 function tierChip(p, value, sub, tip) {
-  return `<span class="chip ${legendClass(p.name)}" role="button" tabindex="0" data-player="${escapeHtml(p.name)}" data-tip="${escapeHtml(tip)}">${sigilSvg(p.name, 28)}<span class="chip-text"><strong>${escapeHtml(p.name)}</strong><small>${escapeHtml(sub)}</small></span><span class="chip-value">${escapeHtml(value)}</span></span>`;
+  return `<span class="chip ${legendClass(p.name)}" role="button" tabindex="0" data-player="${escapeHtml(p.name)}" data-tip="${escapeHtml(tip)}">${avatar(p.name, 28)}<span class="chip-text"><strong>${escapeHtml(p.name)}</strong><small>${escapeHtml(sub)}</small></span><span class="chip-value">${escapeHtml(value)}</span></span>`;
 }
 
 /* ---------------------------------------------------------------- players */
@@ -1253,7 +1350,7 @@ function renderOracle() {
   const pool = state.model.players.filter(p => p.rated).sort((a, b) => b.elo - a.elo || a.slot - b.slot);
   els.oraclePool.innerHTML = pool.map(p => {
     const side = state.oracle.get(p.name) || "";
-    return `<button type="button" class="oracle-chip ${side ? `is-${side.toLowerCase()}` : ""}" data-oracle="${escapeHtml(p.name)}" aria-pressed="${side ? "true" : "false"}">${sigilSvg(p.name, 22)}<span>${escapeHtml(p.name)}</span><small>${fmtInt(p.chess)}</small></button>`;
+    return `<button type="button" class="oracle-chip ${side ? `is-${side.toLowerCase()}` : ""}" data-oracle="${escapeHtml(p.name)}" aria-pressed="${side ? "true" : "false"}">${avatar(p.name, 22)}<span>${escapeHtml(p.name)}</span><small>${fmtInt(p.chess)}</small></button>`;
   }).join("");
   const good = [...state.oracle].filter(([, side]) => side === "Good").map(([name]) => name);
   const evil = [...state.oracle].filter(([, side]) => side === "Evil").map(([name]) => name);
@@ -1264,7 +1361,7 @@ function renderOracle() {
   const preview = previewMatchup(state.model, good, evil);
   const team = (names, side, change) => names.map(name => {
     const p = player(name);
-    return `<li>${sigilSvg(name, 22)}<span>${escapeHtml(name)}</span><small>${fmtInt(p?.chess ?? 1500)}</small><b class="${change >= 0 ? "up" : "down"}">${fmtSigned(change)}</b></li>`;
+    return `<li>${avatar(name, 22)}<span>${escapeHtml(name)}</span><small>${fmtInt(p?.chess ?? 1500)}</small><b class="${change >= 0 ? "up" : "down"}">${fmtSigned(change)}</b></li>`;
   }).join("");
   const pGood = preview.pGood;
   els.oracleResult.innerHTML = `
@@ -1336,7 +1433,7 @@ function renderLookup() {
     const evil = entries.filter(entry => entry.alignment === "Evil");
     const playedBy = countBy(entries.map(entry => entry.name));
     els.statisticsResults.innerHTML = lookupCard(`The ${escapeHtml(role)}`, entries.length, wins, entries.length - wins, ratio(wins, entries.length), ratio(good.filter(e => e.teamResult === "Win").length, good.length), ratio(evil.filter(e => e.teamResult === "Win").length, evil.length))
-      + `<div class="chip-cloud">${[...playedBy.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([who, count]) => `<span class="chip chip-small" role="button" tabindex="0" data-player="${escapeHtml(who)}">${sigilSvg(who, 20)}<span class="chip-text"><strong>${escapeHtml(who)}</strong></span><span class="chip-value">${count}</span></span>`).join("")}</div>`;
+      + `<div class="chip-cloud">${[...playedBy.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([who, count]) => `<span class="chip chip-small" role="button" tabindex="0" data-player="${escapeHtml(who)}">${avatar(who, 20)}<span class="chip-text"><strong>${escapeHtml(who)}</strong></span><span class="chip-value">${count}</span></span>`).join("")}</div>`;
     return;
   }
   els.statisticsResults.innerHTML = `<p class="section-copy">Choose a player or character.</p>`;
@@ -1400,17 +1497,14 @@ function renderAbout() {
   const formats = new Set(games.map(game => game.format).filter(Boolean));
   els.aboutCopy.textContent = `The Ψ Press is an invite-only UChicago-based group that plays Blood on the Clocktower approximately twice a month. We first started playing on ${first ? longDate(first.date) : "January 25th, 2025"}, and have run ${numberWords(games.length)} games with a rotating cast of ${numberWords(people)} participants${formats.size > 1 ? ", through both online and in-person formats" : ""}.`;
   const storytellers = countBy(games.flatMap(game => splitNames(game.storyteller)));
-  const topSt = [...storytellers.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
-  const online = games.filter(game => game.format === "Online").length;
+  const topSt = [...storytellers.entries()].sort((a, b) => b[1] - a[1]).slice(0, 1);
   els.aboutFacts.innerHTML = `
     <p class="eyebrow">By the numbers</p>
     <dl class="facts">
       <div><dt>First game</dt><dd>${first ? escapeHtml(longDate(first.date)) : "—"}</dd></div>
       <div><dt>Games</dt><dd>${games.length}</dd></div>
       <div><dt>Participants</dt><dd>${people}</dd></div>
-      <div><dt>In person / online</dt><dd>${games.length - online} / ${online}</dd></div>
-      <div><dt>Scripts</dt><dd>${escapeHtml([...new Set(games.map(game => game.script).filter(Boolean))].join(", "))}</dd></div>
-      <div><dt>Most frequent storytellers</dt><dd>${topSt.map(([name, count]) => `${escapeHtml(name)} (${count})`).join(", ")}</dd></div>
+      <div><dt>Top storyteller</dt><dd>${topSt.length ? `${escapeHtml(topSt[0][0])} (${topSt[0][1]})` : "—"}</dd></div>
     </dl>`;
   els.titleTable.innerHTML = `<table class="data-table compact"><thead><tr><th class="num">Chess Elo</th><th>Title</th><th class="num">Base Elo needed</th><th>Players</th></tr></thead><tbody>${CHESS_TITLES.map(([cutoff, title], index) => {
     const next = CHESS_TITLES[index + 1]?.[0] ?? Infinity;
@@ -1512,7 +1606,7 @@ function renderProfile(p, s) {
       <div class="profile-section">
         <h3>Characters</h3>
         <div class="chip-cloud">${roles.map(([role, count]) => `<span class="role-chip ${roleAlignment(role) === "Evil" ? "is-evil" : "is-good"}${DEMON_ROLES.has(role) ? " is-demon" : ""}">${escapeHtml(role)}${count > 1 ? ` <b>×${count}</b>` : ""}</span>`).join("") || `<span class="section-copy">No roles recorded.</span>`}</div>
-        ${partners.length ? `<h3>Most frequent teammates</h3><ul class="partner-list">${partners.map(d => `<li role="button" tabindex="0" data-duo="${escapeHtml(`${d.a}|${d.b}`)}">${sigilSvg(d.other, 24)}<span>${escapeHtml(d.other)}</span><small>${d.wins}–${d.losses} together</small><b class="${d.vsExpected >= 0 ? "up" : "down"}">${fmtSigned(d.vsExpected)} vs exp.</b></li>`).join("")}</ul>` : ""}
+        ${partners.length ? `<h3>Most frequent teammates</h3><ul class="partner-list">${partners.map(d => `<li role="button" tabindex="0" data-duo="${escapeHtml(`${d.a}|${d.b}`)}">${avatar(d.other, 24)}<span>${escapeHtml(d.other)}</span><small>${d.wins}–${d.losses} together</small><b class="${d.vsExpected >= 0 ? "up" : "down"}">${fmtSigned(d.vsExpected)} vs exp.</b></li>`).join("")}</ul>` : ""}
       </div>
       <div class="profile-section">
         <h3>Spreadsheet stats</h3>
@@ -1554,7 +1648,7 @@ function renderGameDialogContent(game, row) {
     const ratedSide = row && slot !== undefined ? row.sides[slot] : 0;
     const change = ratedSide ? row.changes[slot] : null;
     return `<li role="button" tabindex="0" data-player="${escapeHtml(item.name)}">
-      ${sigilSvg(item.name, 28)}
+      ${avatar(item.name, 28)}
       <span class="seat-name"><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.role || "—")}${item.isTraveler ? " · Traveller" : ""}</small></span>
       ${change !== null ? `<span class="seat-elo">${fmtInt(row.before[slot])} → ${fmtInt(row.after[slot])}</span><b class="${change >= 0 ? "up" : "down"}">${fmtSigned(change)}</b>` : `<span class="seat-elo muted">unrated</span><b></b>`}
     </li>`;
@@ -2033,6 +2127,7 @@ async function ensurePlayers(names) {
 }
 
 function openEntryDialog() {
+  ensureRendered("datalists");
   state.editingGameId = "";
   els.entryForm.reset();
   els.entryEyebrow.textContent = "New result";
@@ -2053,6 +2148,7 @@ function openEntryDialog() {
 function openEditGame(gameId) {
   const game = getAllGames().find(item => item.id === gameId);
   if (!game || !state.editor) return;
+  ensureRendered("datalists");
   state.editingGameId = game.id;
   els.entryForm.reset();
   els.entryEyebrow.textContent = "Existing result";
@@ -2513,6 +2609,7 @@ function eventCard(event) {
 }
 
 function openEventEditor(id) {
+  ensureRendered("datalists");
   const event = state.events.find(item => item.id === id);
   state.editingEventId = event?.id || "";
   els.eventForm.reset();

@@ -330,6 +330,12 @@ main { width: min(1240px, 100%); margin: 0 auto; padding: 28px clamp(16px, 4vw, 
 .legend-night::after { left: -140px; background: radial-gradient(circle, rgba(184, 166, 255, 0.35), transparent 65%); }
 .legend-night .eyebrow { color: var(--moon); }
 .legend-emblem { margin-bottom: 14px; }
+.legend-portrait { position: relative; display: inline-block; animation: bob 7s ease-in-out infinite; }
+.legend-night .legend-portrait { animation-delay: -3.5s; }
+.legend-portrait .avatar { width: 104px; height: 104px; box-shadow: 0 0 0 3px var(--gold), 0 0 34px rgba(232, 184, 96, 0.45); }
+.legend-night .legend-portrait .avatar { box-shadow: 0 0 0 3px var(--moon), 0 0 34px rgba(184, 166, 255, 0.5); }
+.legend-badge { position: absolute; right: -8px; bottom: -6px; display: block; border-radius: 50%; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6)); }
+.legend-badge .sigil { display: block; }
 .legend-emblem .sigil { filter: drop-shadow(0 0 22px rgba(232, 184, 96, 0.45)); animation: bob 7s ease-in-out infinite; }
 .legend-night .legend-emblem .sigil { filter: drop-shadow(0 0 22px rgba(184, 166, 255, 0.5)); animation-delay: -3.5s; }
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
@@ -569,7 +575,8 @@ main { width: min(1240px, 100%); margin: 0 auto; padding: 28px clamp(16px, 4vw, 
 .chip-value { font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; margin-left: 4px; }
 .chip-badge { font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--bg-deep); }
 .duo-sigils { display: inline-flex; }
-.duo-sigils .sigil + .sigil { margin-left: -9px; }
+.duo-sigils .sigil + .sigil, .duo-sigils .avatar + .avatar, .duo-sigils .sigil + .avatar, .duo-sigils .avatar + .sigil { margin-left: -9px; }
+.duo-sigils .avatar { box-shadow: 0 0 0 2px var(--bg-raise); }
 .chip-small { padding: 3px 10px 3px 3px; }
 .chip-cloud { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 16px; }
 
@@ -837,6 +844,15 @@ main { width: min(1240px, 100%); margin: 0 auto; padding: 28px clamp(16px, 4vw, 
 .site-footer { border-top: 1px solid var(--line); padding: 28px clamp(16px, 4vw, 48px) 40px; text-align: center; color: var(--muted); font-size: 0.86rem; }
 .footer-mark { font-family: var(--font-display); color: var(--gold); font-size: 1.2rem; }
 .footer-small { color: var(--faint); font-size: 0.76rem; margin-top: 6px; }
+.footer-links { margin-top: 8px; font-size: 0.8rem; color: var(--faint); }
+.footer-links a { color: var(--muted); text-decoration: none; }
+.footer-links a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.legal { max-width: 860px; }
+.legal h3 { font-size: 1.3rem; margin-top: 26px; }
+.legal h3:first-child { margin-top: 0; }
+.legal h3 + p, .legal h3 + ul { margin-top: 8px; }
+.legal ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; line-height: 1.6; }
+.legal ul + p { margin-top: 12px; }
 
 /* ------------------------------------------------------------ responsive */
 
@@ -1116,24 +1132,33 @@ body:not(.is-editor) .editor-only { display: none !important; }
 ::selection { background: rgba(196, 30, 46, 0.5); color: #fff4ee; }
 html { scrollbar-color: #4a0f17 var(--bg-deep); }
 
-/* Vignette and drifting mist: above the stars, below the page. */
+/* Drifting mist (its own compositor layer) and a vignette, behind the page. */
+body::before {
+  content: "";
+  position: fixed;
+  left: -30%;
+  right: -30%;
+  bottom: 0;
+  height: 60vh;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 70% at 30% 100%, rgba(150, 128, 138, 0.12), transparent 70%),
+    radial-gradient(38% 65% at 70% 100%, rgba(163, 25, 42, 0.13), transparent 70%);
+  will-change: transform;
+  animation: mist 46s ease-in-out infinite alternate;
+}
+@keyframes mist {
+  from { transform: translate3d(-9%, 0, 0); }
+  to { transform: translate3d(9%, 0, 0); }
+}
 body::after {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 120% 90% at 50% 40%, transparent 52%, rgba(0, 0, 0, 0.62) 100%),
-    radial-gradient(60% 40% at 20% 100%, rgba(150, 128, 138, 0.11), transparent 70%),
-    radial-gradient(55% 38% at 80% 100%, rgba(163, 25, 42, 0.12), transparent 70%);
-  background-repeat: no-repeat;
-  background-size: 100% 100%, 150% 100%, 150% 100%;
-  animation: mist 46s ease-in-out infinite alternate;
-}
-@keyframes mist {
-  from { background-position: 0 0, 0% 100%, 100% 100%; }
-  to { background-position: 0 0, 70% 100%, 30% 100%; }
+  background: radial-gradient(ellipse 120% 90% at 50% 40%, transparent 52%, rgba(0, 0, 0, 0.62) 100%);
 }
 
 .blood-moon { transition: opacity 1.2s ease; }
@@ -1184,6 +1209,7 @@ body[data-view="home"] .blood-moon { opacity: 0; }
   border-radius: 50%;
   background: radial-gradient(circle, rgba(178, 28, 44, 0.5), transparent 66%);
   filter: blur(6px);
+  will-change: opacity;
   animation: smoulder 9s ease-in-out infinite;
 }
 .orbit-ring { stroke: rgba(196, 30, 46, 0.2); }

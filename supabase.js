@@ -14,6 +14,7 @@ export const MEMBER_DOMAIN = "members.thepsipress.com";
 const PAGE = 1000;
 
 export const supabaseEnabled = Boolean(BASE && KEY) && !isSecretKey(KEY);
+export const projectUrl = BASE;
 if (BASE && KEY && !supabaseEnabled) {
   console.error("supabase-config.js holds a secret key. Use the publishable (anon) key instead; the site stays read-only until then.");
 }
