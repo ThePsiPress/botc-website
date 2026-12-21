@@ -2043,6 +2043,7 @@ function requireEditor(next) {
   if (!state.databaseAvailable) return;
   state.afterSignIn = next;
   els.signInForm.reset();
+  togglePassword(els.signInForm.querySelector(".password-toggle"), false);
   setMessage(els.signInMessage, "");
   els.signInDialog.showModal();
   window.setTimeout(() => els.signInUsername.focus(), 0);
@@ -2088,6 +2089,7 @@ function runAction(action, node) {
   const actions = {
     "close-dialog": () => node.closest("dialog")?.close(),
     "sign-in": () => requireEditor(() => {}),
+    "toggle-password": () => togglePassword(node),
     "tier-category": () => { state.tierCategory = node.dataset.category; renderPlayerTiers(); },
     "open-photo": () => openPhoto(Number(node.dataset.index)),
     "photo-prev": () => stepPhoto(-1),
@@ -2104,6 +2106,15 @@ function runAction(action, node) {
     "delete-photo": () => requireEditor(deleteCurrentPhoto),
   };
   actions[action]?.();
+}
+
+function togglePassword(button, show) {
+  const input = button?.closest(".password-field")?.querySelector("input");
+  if (!input) return;
+  const visible = show ?? input.type === "password";
+  input.type = visible ? "text" : "password";
+  button.setAttribute("aria-pressed", String(visible));
+  button.setAttribute("aria-label", visible ? "Hide password" : "Show password");
 }
 
 function setMessage(node, text, isError = false) {

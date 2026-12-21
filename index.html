@@ -589,7 +589,12 @@ Evil player:  −K × wE × (S − P)      wE = N / (2 × #Evil)</pre>
           <button class="icon-button" data-action="close-dialog" aria-label="Close" type="button">×</button>
         </div>
         <label class="field field-block">Username<input id="signInUsername" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
-        <label class="field field-block">Password<input id="signInPassword" type="password" autocomplete="current-password" required></label>
+        <label class="field field-block">Password
+          <span class="password-field">
+            <input id="signInPassword" type="password" autocomplete="current-password" required>
+            <button class="password-toggle" type="button" data-action="toggle-password" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M3 3l18 18"/></svg></button>
+          </span>
+        </label>
         <div class="dialog-actions">
           <span id="signInMessage" class="entry-message" role="status"></span>
           <button class="button button-ghost" data-action="close-dialog" type="button">Cancel</button>
