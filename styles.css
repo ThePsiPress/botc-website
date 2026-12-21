@@ -1176,18 +1176,7 @@ body[data-view="home"] .blood-moon { opacity: 0; }
 .moon-halo { animation: smoulder 9s ease-in-out infinite; }
 @keyframes smoulder { 0%, 100% { opacity: 0.55; } 50% { opacity: 0.9; } }
 
-.site-header { background: rgba(8, 5, 8, 0.86); border-bottom-color: rgba(163, 25, 42, 0.5); }
-.site-header::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 100%;
-  height: 34px;
-  pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='34' viewBox='0 0 260 34'%3E%3Cpath fill='%238a1422' d='M0 0H260V4H0ZM11 4C14.75 4 13.0 10.399999999999999 13.0 14.0A3.0 3.0 0 1 0 19.0 14.0C19.0 10.399999999999999 17.25 4 21 4ZM46 4C49.0 4 47.8 5.159999999999999 47.8 7.8A2.2 2.2 0 1 0 52.2 7.8C52.2 5.159999999999999 51.0 4 54 4ZM85 4C90.25 4 88.0 20.2 88.0 25.0A4.0 4.0 0 1 0 96.0 25.0C96.0 20.2 93.75 4 99 4ZM127 4C130.0 4 128.6 7.72 128.6 10.6A2.4 2.4 0 1 0 133.4 10.6C133.4 7.72 132.0 4 135 4ZM166 4C170.5 4 168.6 15.52 168.6 19.6A3.4 3.4 0 1 0 175.4 19.6C175.4 15.52 173.5 4 178 4ZM203 4C205.25 4 204.2 4.039999999999999 204.2 6.2A1.8 1.8 0 1 0 207.8 6.2C207.8 4.039999999999999 206.75 4 209 4ZM233 4C236.75 4 235.0 12.399999999999999 235.0 16.0A3.0 3.0 0 1 0 241.0 16.0C241.0 12.399999999999999 239.25 4 243 4Z'/%3E%3Cellipse cx='14.9' cy='13.2' rx='1.0' ry='1.7' fill='%23e06a6a' opacity='.45'/%3E%3Cellipse cx='90.6' cy='24.0' rx='1.3' ry='2.2' fill='%23e06a6a' opacity='.45'/%3E%3Cellipse cx='130.2' cy='10.0' rx='0.8' ry='1.3' fill='%23e06a6a' opacity='.45'/%3E%3Cellipse cx='170.8' cy='18.8' rx='1.1' ry='1.9' fill='%23e06a6a' opacity='.45'/%3E%3Cellipse cx='236.9' cy='15.2' rx='1.0' ry='1.7' fill='%23e06a6a' opacity='.45'/%3E%3C/svg%3E") repeat-x 0 0 / 260px 34px;
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.55));
-}
+.site-header { background: rgba(8, 5, 8, 0.86); }
 .brand-mark { filter: drop-shadow(0 0 8px rgba(163, 25, 42, 0.7)); }
 .nav-link:hover { background: var(--blood-soft); }
 .nav-link.is-active {
