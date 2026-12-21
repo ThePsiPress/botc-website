@@ -916,6 +916,11 @@ main { width: min(1240px, 100%); margin: 0 auto; padding: 28px clamp(16px, 4vw, 
   .tier-label { font-size: 1.5rem; min-height: 46px; }
 }
 
+/* Computers get a slightly smaller default scale; phones and tablets stay at 100%. */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  html { zoom: 0.9; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
   html { scroll-behavior: auto; }
@@ -1173,16 +1178,14 @@ body::after {
 
 .blood-moon {
   position: fixed;
-  left: 0;
-  top: 0;
+  right: 12%;
+  top: 22%;
   z-index: -1;
   width: 400px;
   height: 400px;
-  margin: -200px 0 0 -200px;
   pointer-events: none;
-  transform: translate3d(calc(var(--mx, 88) * 1vw), calc(var(--my, 20) * 1vh), 0) scale(var(--moon-scale, 1));
-  transition: transform 1.8s cubic-bezier(0.45, 0.05, 0.25, 1), opacity 1.2s ease;
-  will-change: transform;
+  transform: translate(50%, -50%) scale(var(--moon-scale, 1));
+  transition: opacity 1.2s ease;
 }
 .blood-moon:not(.is-placed) { opacity: 0; }
 .blood-moon svg { display: block; width: 100%; height: 100%; overflow: visible; }

@@ -1787,7 +1787,7 @@ function drawEloChart(host, series, options = {}) {
     const hit = svg.querySelector(".hit");
     const move = event => {
       const rect = svg.getBoundingClientRect();
-      const px = event.clientX - rect.left;
+      const px = (event.clientX - rect.left) * (width / rect.width);
       const i = Math.max(0, Math.min(n - 1, Math.round(((px - m.left) / iw) * (n - 1))));
       cross.setAttribute("x1", x(i));
       cross.setAttribute("x2", x(i));
@@ -1805,7 +1805,7 @@ function drawEloChart(host, series, options = {}) {
     hit.addEventListener("pointerleave", () => { cross.setAttribute("visibility", "hidden"); hideTip(); });
     hit.addEventListener("click", event => {
       const rect = svg.getBoundingClientRect();
-      const i = Math.round(((event.clientX - rect.left - m.left) / iw) * (n - 1));
+      const i = Math.round((((event.clientX - rect.left) * (width / rect.width) - m.left) / iw) * (n - 1));
       if (i > 0 && games[i - 1] && event.pointerType !== "touch") openGameDialog(games[i - 1].game.id);
     });
   });
@@ -1927,9 +1927,9 @@ function drawSky() {
   svg.innerHTML = stars;
 }
 
-// The blood moon crosses the sky in nav order: it rises on the left, peaks
-// mid-sky and sets on the right, waxing to full on the middle page and waning
-// after. Home is a new moon (hidden), so it never competes with the clocktower.
+// The blood moon sits in the top-right corner. Its phase follows the page's
+// place in the nav: waxing to full on the middle page, waning after. Home is
+// a new moon (hidden), so it never competes with the clocktower.
 const moonState = { phase: 0, frame: 0, placed: false };
 
 function updateMoon(view) {
@@ -1937,31 +1937,13 @@ function updateMoon(view) {
   if (!moon) return;
   const order = [...document.querySelectorAll(".site-nav [data-nav]")].map(link => link.dataset.nav);
   const index = order.indexOf(view);
-  let phase = 0.96;
-  let x = 92;
-  let y = 32;
-  if (index >= 0) {
-    const t = order.length > 1 ? index / (order.length - 1) : 0.5;
-    phase = (index + 1) / (order.length + 1);
-    x = 12 + 76 * t;
-    y = 32 - 18 * Math.sin(Math.PI * t);
-  } else if (view === "home") {
-    phase = 0;
-    x = 8;
-  }
+  const phase = index >= 0 ? (index + 1) / (order.length + 1) : view === "home" ? 0 : 0.96;
   if (!moonState.placed) {
-    moon.style.transition = "none";
-    moon.style.setProperty("--mx", x.toFixed(2));
-    moon.style.setProperty("--my", y.toFixed(2));
     drawMoonPhase(phase);
-    void moon.offsetWidth;
-    moon.style.transition = "";
     moon.classList.add("is-placed");
     moonState.placed = true;
     return;
   }
-  moon.style.setProperty("--mx", x.toFixed(2));
-  moon.style.setProperty("--my", y.toFixed(2));
   animateMoonPhase(phase);
 }
 
@@ -2076,7 +2058,14 @@ function showTip(html, clientX, clientY, wide = false) {
   let top = clientY - rect.height - 12;
   if (left + rect.width > window.innerWidth - 8) left = clientX - rect.width - 14;
   if (top < 8) top = clientY + 18;
-  tip.style.transform = `translate(${Math.max(8, left)}px, ${top}px)`;
+  const zoom = pageZoom();
+  tip.style.transform = `translate(${Math.max(8, left) / zoom}px, ${top / zoom}px)`;
+}
+
+// The page renders at 90% on computers (CSS zoom on <html>); pointer and
+// bounding-box coordinates are screen pixels, so convert before positioning.
+function pageZoom() {
+  return parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
 }
 
 function hideTip() {
