@@ -312,13 +312,13 @@ function applyRuntimeMode() {
   document.body.classList.toggle("is-readonly", !state.databaseAvailable);
   document.body.classList.toggle("is-editor", Boolean(state.editor));
   els.eggButton.hidden = !state.databaseAvailable;
-  els.eggButton.title = state.editor ? "Enter a game" : "Member sign-in";
+  els.eggButton.title = state.editor ? "Add a game" : "Member sign-in";
   els.eggButton.setAttribute("aria-label", els.eggButton.title);
+  els.eggButton.classList.toggle("is-wide", Boolean(state.editor));
+  els.eggButton.innerHTML = state.editor ? '<span aria-hidden="true">＋</span> Add game' : "ST";
   els.editorBar.hidden = !state.editor;
   els.signInBar.hidden = !state.databaseAvailable || Boolean(state.editor);
   els.editorName.textContent = state.editor ? db.usernameOf(state.editor) : "";
-  document.querySelector('[data-nav="gallery"]').hidden = !state.photos.length && !state.editor;
-  document.querySelector('[data-nav="events"]').hidden = !upcomingEvents().length && !state.editor;
 }
 
 /* ---------------------------------------------------------------- elements & events */
@@ -2089,6 +2089,7 @@ function runAction(action, node) {
   const actions = {
     "close-dialog": () => node.closest("dialog")?.close(),
     "sign-in": () => requireEditor(() => {}),
+    "add-game": () => requireEditor(openEntryDialog),
     "toggle-password": () => togglePassword(node),
     "tier-category": () => { state.tierCategory = node.dataset.category; renderPlayerTiers(); },
     "open-photo": () => openPhoto(Number(node.dataset.index)),

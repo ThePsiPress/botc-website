@@ -60,7 +60,7 @@
             <p class="hero-lead">Hyde Park’s most unserious Blood on the Clocktower group.</p>
             <div class="hero-actions">
               <a class="button button-gold" href="#rankings">Rankings</a>
-              <a class="button button-ghost" href="#players">Main cast</a>
+              <a class="button button-ghost" href="#players">Cast</a>
               <a class="button button-ghost" href="#games">All games <span aria-hidden="true">→</span></a>
             </div>
           </div>
@@ -328,6 +328,7 @@
             <label class="field">Format<select id="formatFilter"><option value="">All formats</option></select></label>
             <label class="field">Winner<select id="outcomeFilter"><option value="">Both</option><option>Good</option><option>Evil</option></select></label>
             <button id="downloadRecord" class="button button-ghost" type="button">Download CSV</button>
+            <button class="button button-gold editor-only" type="button" data-action="add-game">Add game</button>
           </div>
         </div>
         <div id="gamesTimeline" class="panel games-timeline"></div>
@@ -530,7 +531,7 @@ Evil player:  −K × wE × (S − P)      wE = N / (2 × #Evil)</pre>
       <p><span class="footer-mark">Ψ</span> Psi Press · Blood on the Clocktower · <span id="footerUpdated"></span></p>
       <p class="footer-links"><a href="#privacy">Privacy</a> · <a href="#terms">Terms</a> · <a href="mailto:uchicagopsipress@gmail.com">Contact</a></p>
       <p class="editor-bar" id="signInBar" hidden><button type="button" class="link-button" data-action="sign-in">Member sign-in</button></p>
-      <p class="editor-bar" id="editorBar" hidden>Signed in as <span id="editorName"></span> · <button type="button" class="link-button" id="signOutButton">Sign out</button></p>
+      <p class="editor-bar" id="editorBar" hidden>Signed in as <span id="editorName"></span> · <button type="button" class="link-button" data-action="add-game">Add game</button> · <button type="button" class="link-button" id="signOutButton">Sign out</button></p>
     </footer>
 
     <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
