@@ -1826,9 +1826,20 @@ function drawSky() {
     const r = (random() * 1.1 + 0.25).toFixed(2);
     const delay = (random() * 6).toFixed(2);
     const duration = (3 + random() * 5).toFixed(2);
-    return `<circle cx="${x}%" cy="${y}%" r="${r}" style="animation-delay:${delay}s;animation-duration:${duration}s"/>`;
+    const tint = random() < 0.16 ? " star-red" : "";
+    return `<circle class="star${tint}" cx="${x}%" cy="${y}%" r="${r}" style="animation-delay:${delay}s;animation-duration:${duration}s"/>`;
   }).join("");
-  svg.innerHTML = stars;
+  const moon = `
+    <defs>
+      <radialGradient id="moonHalo"><stop offset="0%" stop-color="#c4202f" stop-opacity=".45"/><stop offset="100%" stop-color="#c4202f" stop-opacity="0"/></radialGradient>
+      <radialGradient id="moonBody" cx="40%" cy="38%"><stop offset="0%" stop-color="#d9493f"/><stop offset="65%" stop-color="#8e1622"/><stop offset="100%" stop-color="#4a0911"/></radialGradient>
+    </defs>
+    <g class="blood-moon"><svg x="88%" y="20%" overflow="visible">
+      <circle class="moon-halo" r="170" fill="url(#moonHalo)"/>
+      <circle r="54" fill="url(#moonBody)" opacity=".9"/>
+      <circle cx="-14" cy="-10" r="9" fill="#5e0b15" opacity=".45"/><circle cx="12" cy="8" r="6" fill="#5e0b15" opacity=".4"/><circle cx="4" cy="-22" r="4" fill="#5e0b15" opacity=".35"/><circle cx="-6" cy="20" r="5" fill="#5e0b15" opacity=".3"/>
+    </svg></g>`;
+  svg.innerHTML = moon + stars;
 }
 
 function startClock() {

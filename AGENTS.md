@@ -38,7 +38,7 @@ Tables (all public read; insert/update/delete only when `public.is_editor()` is 
 
 Profile pictures also ship with the site: `photos/players/<name key>.jpg` (name key = lowercase, no spaces; listed in `BUNDLED_PHOTOS` in `app.js`). An uploaded `photo_path` wins; otherwise the bundled picture; otherwise the procedural sigil. The bundled set (2026-12, from the club's pfp zip) covers the 21 main-roster players, center-cropped to at most 400 px with metadata stripped.
 
-Data changes to the live database that the seed cannot make (it never overwrites rows) go in `supabase/updates/` as one-time SQL for the club to run in the SQL Editor. `2026-12-main-roster-and-overall-grades.sql`: Gack and Morgan join the main roster; Overall grades take the +/- from the doc.
+Data changes to the live database that the seed cannot make (it never overwrites rows) go in `supabase/updates/` as one-time SQL for the club to run in the SQL Editor. `2026-12-main-roster-and-overall-grades.sql`: Gack and Morgan join the main roster; Overall grades take the +/- from the doc. `2026-12-gack-morgan-quotes.sql`: Gack's quote ("i would take a bullet for rohan", requested) and a placeholder for Morgan ("I’ll tell you my character after the next execution.") until Morgan supplies one.
 
 Editors are Supabase Auth users listed in `private.editors` (the `private` schema is not exposed to the API). The session is kept in `localStorage` (`botc.supabase.session`) and refreshed automatically.
 
@@ -59,7 +59,7 @@ The footer's "Member sign-in" link (shown when Supabase is connected) opens the 
 ## Frontend Structure
 
 - `index.html`: app shell, ten views (Home, Rankings, Tier Lists, Players, Awards, Games, Statistics, Upcoming, Gallery, About) and all dialogs (player profile, game detail, duo/info, sign-in, entry, delete, profile editor, grades editor, event editor, photo upload, photo viewer).
-- `styles.css`: night-sky visual system. Gold = Rohan / the Day, lavender = Natalie / the Night, blue = Good team, red = Evil team, mango orange = Mango Nectar, mushroom purple = Mushroom Elixir. Fonts: Cormorant Garamond (display), Cinzel (labels), Figtree (UI), loaded from Google Fonts with serif/sans fallbacks.
+- `styles.css`: sinister night-sky visual system (2026-12 "more sinister" pass): near-black with a red undertone, bone text, blood-red accents (`--blood`, `--blood-deep`, `--blood-glow`, `--blood-soft`) on the active nav pill, header drips (an inline SVG tile on `.site-header::after`), page-title glow and rule, card hover glows and the wax-seal `ST` button; a fixed vignette with drifting mist (`body::after`); a blood moon and red-tinted stars drawn by `drawSky()` (the moon fades out on Home so it doesn't compete with the clocktower). Page titles use Cinzel. Gold = Rohan / the Day, lavender = Natalie / the Night, blue = Good team, red = Evil team, mango orange = Mango Nectar, mushroom purple = Mushroom Elixir. Fonts: Cormorant Garamond (display), Cinzel (labels), Figtree (UI), loaded from Google Fonts with serif/sans fallbacks.
 - `ratings.js`: pure ES module, the rating engine (see below). No DOM access, so it can be imported from Node for verification.
 - `app.js`: ES module. Loading, hash routing, derivation of the role-based "spreadsheet" stats, all rendering, hand-written SVG charts, procedural SVG player sigils (used when a player has no photo), CSV export, and every editor flow.
 - `supabase.js`, `supabase-config.js`: see Supabase.
