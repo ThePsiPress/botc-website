@@ -492,6 +492,7 @@ function setView(view) {
     else link.removeAttribute("aria-current");
   });
   document.body.dataset.view = view;
+  updateMoon(view);
   if (changed) window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
   requestAnimationFrame(() => {
     charts.forEach(chart => { if (chart.host.offsetParent && Math.abs(chart.host.clientWidth - chart.width) > 4) chart.draw(); });
@@ -1499,7 +1500,7 @@ function renderAbout() {
   const storytellers = countBy(games.flatMap(game => splitNames(game.storyteller)));
   const topSt = [...storytellers.entries()].sort((a, b) => b[1] - a[1]).slice(0, 1);
   els.aboutFacts.innerHTML = `
-    <p class="eyebrow">By the numbers</p>
+    <p class="eyebrow">From the Grimoire</p>
     <dl class="facts">
       <div><dt>First game</dt><dd>${first ? escapeHtml(longDate(first.date)) : "—"}</dd></div>
       <div><dt>Games</dt><dd>${games.length}</dd></div>
@@ -1923,17 +1924,81 @@ function drawSky() {
     const tint = random() < 0.16 ? " star-red" : "";
     return `<circle class="star${tint}" cx="${x}%" cy="${y}%" r="${r}" style="animation-delay:${delay}s;animation-duration:${duration}s"/>`;
   }).join("");
-  const moon = `
-    <defs>
-      <radialGradient id="moonHalo"><stop offset="0%" stop-color="#c4202f" stop-opacity=".45"/><stop offset="100%" stop-color="#c4202f" stop-opacity="0"/></radialGradient>
-      <radialGradient id="moonBody" cx="40%" cy="38%"><stop offset="0%" stop-color="#d9493f"/><stop offset="65%" stop-color="#8e1622"/><stop offset="100%" stop-color="#4a0911"/></radialGradient>
-    </defs>
-    <g class="blood-moon"><svg x="88%" y="20%" overflow="visible">
-      <circle class="moon-halo" r="170" fill="url(#moonHalo)"/>
-      <circle r="54" fill="url(#moonBody)" opacity=".9"/>
-      <circle cx="-14" cy="-10" r="9" fill="#5e0b15" opacity=".45"/><circle cx="12" cy="8" r="6" fill="#5e0b15" opacity=".4"/><circle cx="4" cy="-22" r="4" fill="#5e0b15" opacity=".35"/><circle cx="-6" cy="20" r="5" fill="#5e0b15" opacity=".3"/>
-    </svg></g>`;
-  svg.innerHTML = moon + stars;
+  svg.innerHTML = stars;
+}
+
+// The blood moon crosses the sky in nav order: it rises on the left, peaks
+// mid-sky and sets on the right, waxing to full on the middle page and waning
+// after. Home is a new moon (hidden), so it never competes with the clocktower.
+const moonState = { phase: 0, frame: 0, placed: false };
+
+function updateMoon(view) {
+  const moon = els.bloodMoon;
+  if (!moon) return;
+  const order = [...document.querySelectorAll(".site-nav [data-nav]")].map(link => link.dataset.nav);
+  const index = order.indexOf(view);
+  let phase = 0.96;
+  let x = 92;
+  let y = 32;
+  if (index >= 0) {
+    const t = order.length > 1 ? index / (order.length - 1) : 0.5;
+    phase = (index + 1) / (order.length + 1);
+    x = 12 + 76 * t;
+    y = 32 - 18 * Math.sin(Math.PI * t);
+  } else if (view === "home") {
+    phase = 0;
+    x = 8;
+  }
+  if (!moonState.placed) {
+    moon.style.transition = "none";
+    moon.style.setProperty("--mx", x.toFixed(2));
+    moon.style.setProperty("--my", y.toFixed(2));
+    drawMoonPhase(phase);
+    void moon.offsetWidth;
+    moon.style.transition = "";
+    moon.classList.add("is-placed");
+    moonState.placed = true;
+    return;
+  }
+  moon.style.setProperty("--mx", x.toFixed(2));
+  moon.style.setProperty("--my", y.toFixed(2));
+  animateMoonPhase(phase);
+}
+
+function animateMoonPhase(target) {
+  cancelAnimationFrame(moonState.frame);
+  const from = moonState.phase;
+  if (reduceMotion || Math.abs(target - from) < 0.001) {
+    drawMoonPhase(target);
+    return;
+  }
+  const start = performance.now();
+  const step = now => {
+    const k = Math.min(1, (now - start) / 1500);
+    const eased = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+    drawMoonPhase(from + (target - from) * eased);
+    if (k < 1) moonState.frame = requestAnimationFrame(step);
+  };
+  moonState.frame = requestAnimationFrame(step);
+}
+
+function drawMoonPhase(phase) {
+  moonState.phase = phase;
+  const d = moonPath(phase);
+  els.moonLit.setAttribute("d", d);
+  els.moonLitClip.setAttribute("d", d);
+  const lit = (1 - Math.cos(2 * Math.PI * phase)) / 2;
+  els.bloodMoonGlow.setAttribute("fill-opacity", (0.2 + 0.8 * lit).toFixed(3));
+}
+
+// Lit part of the disc for a phase from 0 (new) through 0.5 (full) to 1 (new):
+// the bright edge is a half circle, the terminator a half ellipse.
+function moonPath(phase, r = 54) {
+  const rx = (r * Math.abs(Math.cos(2 * Math.PI * phase))).toFixed(2);
+  const waxing = phase <= 0.5;
+  const edgeSweep = waxing ? 1 : 0;
+  const terminatorSweep = waxing ? (phase < 0.25 ? 0 : 1) : (phase < 0.75 ? 0 : 1);
+  return `M0 ${-r}A${r} ${r} 0 0 ${edgeSweep} 0 ${r}A${rx} ${r} 0 0 ${terminatorSweep} 0 ${-r}Z`;
 }
 
 function startClock() {

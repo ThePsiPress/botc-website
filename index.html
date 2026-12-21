@@ -23,6 +23,20 @@
   </head>
   <body>
     <svg class="sky-layer" id="skyLayer" aria-hidden="true" preserveAspectRatio="xMidYMid slice"></svg>
+    <!-- The blood moon: app.js moves it and sets its phase by the page's place in the nav. -->
+    <div class="blood-moon" id="bloodMoon" aria-hidden="true">
+      <svg viewBox="-200 -200 400 400">
+        <defs>
+          <radialGradient id="moonHalo"><stop offset="0%" stop-color="#c4202f" stop-opacity=".45"/><stop offset="100%" stop-color="#c4202f" stop-opacity="0"/></radialGradient>
+          <radialGradient id="moonBody" cx="40%" cy="38%"><stop offset="0%" stop-color="#d9493f"/><stop offset="65%" stop-color="#8e1622"/><stop offset="100%" stop-color="#4a0911"/></radialGradient>
+          <clipPath id="moonLitArea"><path id="moonLitClip" d=""/></clipPath>
+        </defs>
+        <circle class="moon-halo" id="bloodMoonGlow" r="170" fill="url(#moonHalo)" fill-opacity="0"/>
+        <circle class="moon-dark" r="54"/>
+        <path class="moon-lit" id="moonLit" d="" fill="url(#moonBody)"/>
+        <g class="moon-craters" clip-path="url(#moonLitArea)"><circle cx="-14" cy="-10" r="9"/><circle cx="12" cy="8" r="6"/><circle cx="4" cy="-22" r="4"/><circle cx="-6" cy="20" r="5"/><circle cx="20" cy="-14" r="3.5"/></g>
+      </svg>
+    </div>
 
     <header class="site-header">
       <a class="brand" href="#home" aria-label="Psi Press Clocktower home">
@@ -37,7 +51,6 @@
         <span></span><span></span><span></span>
       </button>
       <nav class="site-nav" id="siteNav" aria-label="Primary">
-        <a class="nav-link" href="#home" data-nav="home">Home</a>
         <a class="nav-link" href="#rankings" data-nav="rankings">Rankings</a>
         <a class="nav-link" href="#tiers" data-nav="tiers">Tier Lists</a>
         <a class="nav-link" href="#players" data-nav="players">Players</a>
