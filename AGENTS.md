@@ -63,7 +63,7 @@ The footer's "Member sign-in" link (shown when Supabase is connected) opens the 
 ## Frontend Structure
 
 - `index.html`: app shell, ten views (Home, Rankings, Tier Lists, Players, Awards, Games, Statistics, Upcoming, Gallery, About) and all dialogs (player profile, game detail, duo/info, sign-in, entry, delete, profile editor, grades editor, event editor, photo upload, photo viewer).
-- `styles.css`: sinister night-sky visual system (2026-12 "more sinister" pass): near-black with a red undertone, bone text, blood-red accents (`--blood`, `--blood-deep`, `--blood-glow`, `--blood-soft`) on the active nav pill, page-title glow and rule, card hover glows and the wax-seal `ST` button; a fixed vignette with drifting mist (`body::after`); a blood moon and red-tinted stars drawn by `drawSky()` (the moon fades out on Home so it doesn't compete with the clocktower). Page titles use Cinzel. The blood drips under the header were replaced by request (2026-12-21) with a straight 2px blood-red bottom border and a soft red glow. Gold = Rohan / the Day, lavender = Natalie / the Night, blue = Good team, red = Evil team, mango orange = Mango Nectar, mushroom purple = Mushroom Elixir. Fonts: Cormorant Garamond (display), Cinzel (labels), Figtree (UI), loaded from Google Fonts with serif/sans fallbacks.
+- `styles.css`: sinister night-sky visual system (2026-12 "more sinister" pass): near-black with a red undertone, bone text, blood-red accents (`--blood`, `--blood-deep`, `--blood-glow`, `--blood-soft`) on the active nav pill, page-title glow and rule, card hover glows and the wax-seal `ST` button; a fixed vignette with drifting mist (`body::after`); red-tinted stars drawn by `drawSky()`; a blood moon (`#bloodMoon`, `updateMoon()`) that crosses the sky in nav order, rising left and setting right, its phase waxing to full on the middle nav page (Games) and waning after, gliding and re-phasing on each page switch (Home is a hidden new moon; Privacy/Terms a last sliver). Page titles use Cinzel. The blood drips under the header were replaced by request (2026-12-21) with a straight 2px blood-red bottom border and a soft red glow. Gold = Rohan / the Day, lavender = Natalie / the Night, blue = Good team, red = Evil team, mango orange = Mango Nectar, mushroom purple = Mushroom Elixir. Fonts: Cormorant Garamond (display), Cinzel (labels), Figtree (UI), loaded from Google Fonts with serif/sans fallbacks.
 - `ratings.js`: pure ES module, the rating engine (see below). No DOM access, so it can be imported from Node for verification.
 - `app.js`: ES module. Loading, hash routing, derivation of the role-based "spreadsheet" stats, all rendering, hand-written SVG charts, procedural SVG player sigils (used when a player has no photo), CSV export, and every editor flow.
 - `supabase.js`, `supabase-config.js`: see Supabase.
@@ -71,7 +71,7 @@ The footer's "Member sign-in" link (shown when Supabase is connected) opens the 
 - `build-site.mjs`, `vercel.json`: Vercel build (see Deployment).
 - `games-sheet.mjs`: dependency-free CSV reader shared by the generators. `generate-games-sheet-json.mjs` writes `games-sheet.json`; `generate-supabase-seed.mjs` writes `supabase/seed.sql`.
 
-Routing is hash based: `#home`, `#rankings`, `#tiers`, `#players`, `#awards`, `#games`, `#stats`, `#events`, `#gallery`, `#about`. `#player/<Name>` and `#game/<id>` deep-link straight into a profile or game popup. Anything with `data-player`, `data-game` or `data-duo` opens the matching dialog.
+The nav has no Home link (removed by request 2026-12-21); the brand at top left links home. Routing is hash based: `#home`, `#rankings`, `#tiers`, `#players`, `#awards`, `#games`, `#stats`, `#events`, `#gallery`, `#about`. `#player/<Name>` and `#game/<id>` deep-link straight into a profile or game popup. Anything with `data-player`, `data-game` or `data-duo` opens the matching dialog.
 
 ## Pages
 
@@ -84,7 +84,7 @@ Routing is hash based: `#home`, `#rankings`, `#tiers`, `#players`, `#awards`, `#
 - **Statistics**: matchup forecast, player/character lookup, wins per script, most-played characters.
 - **Upcoming**: future events (past ones collapsed). Always in the nav; "Nothing scheduled." when empty.
 - **Gallery**: photo grid with a viewer (arrow keys step through photos). Always in the nav; "No photos yet." when empty.
-- **About**: club copy (counts are live), four facts (first game, games, participants, top storyteller), and "How the ratings work", which is `.editor-only` (members see it after signing in; visitors don't).
+- **About**: club copy (counts are live), four facts under the label "From the Grimoire" (first game, games, participants, top storyteller), and "How the ratings work", which is `.editor-only` (members see it after signing in; visitors don't).
 - **Privacy** (`#privacy`) and **Terms** (`#terms`): linked from the footer ("Privacy · Terms · Contact"), not in the nav. The Pandemonium Institute non-affiliation and trademark note lives in Terms (removed from the footer by request). Keep both pages accurate if data handling changes (hosting, Supabase, Google Fonts, local storage, no analytics or tracking cookies).
 
 Players are shown with their profile picture everywhere (`avatar()`, falling back to the sigil): boards, tables, tier and duo chips, game popups, lookups.
