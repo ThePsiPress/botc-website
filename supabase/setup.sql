@@ -5,11 +5,14 @@
 -- Then run supabase/seed.sql the same way to load the club's existing data.
 --
 -- Security model: anyone can read everything (the site is public). Only
--- editors can change anything. An editor is a Supabase Auth user listed in
--- private.editors:
+-- editors (members) can change anything. An editor is a Supabase Auth user
+-- listed in private.editors. Members sign in on the site with a username;
+-- the site turns username "alex" into the email alex@members.thepsipress.com,
+-- which is what Supabase Auth stores (it never receives mail):
 --
---   1. Authentication -> Users -> Add user (email + password, auto-confirm).
---   2. SQL Editor: select private.add_editor('their@email.address');
+--   1. Authentication -> Users -> Add user -> Create new user: email
+--      <username>@members.thepsipress.com, a password, Auto Confirm User.
+--   2. SQL Editor: select private.add_editor('<username>@members.thepsipress.com');
 --
 -- Turn off public sign-ups too (Authentication -> Sign In / Providers ->
 -- "Allow new users to sign up"). Even with sign-ups on, a stranger's account

@@ -65,7 +65,7 @@ Follows evil plans with little communication/guidance', ''),
 Good at scheming and considering lots of possibilities
 Can use her info to solve', 'Can miss small rule details
 Needs a bit more flexibility on her schemes'),
-  ('Morgan', 25, 'Morgan', true, '', '', '', '', '', '', '', '', '', '', '', ''),
+  ('Morgan', 25, 'Morgan', true, '', '', '', 'I’ll tell you my character after the next execution.', '', '', '', '', '', '', '', ''),
   ('Purpleline', 26, 'Purpleline', false, '', '', '', '', '', '', '', '', '', '', '', ''),
   ('Spencer', 27, 'Spencer', false, '', '', '', '', '', '', '', '', '', '', '', ''),
   ('Karen', 28, 'Karen', false, '', '', '', '', '', '', '', '', '', '', '', ''),
@@ -77,7 +77,7 @@ Needs a bit more flexibility on her schemes'),
   ('Izzy', 34, 'Izzy', false, '', '', '', '', '', '', '', '', '', '', '', ''),
   ('Chris', 35, 'Chris', true, '', 'Computational Biology', 'baby Saja', 'Do they explain the yaoi', '', 'C', '', '', '', '', '', ''),
   ('Pavlik', 36, 'Pavlik', true, '', 'Mathematics (?)', '“make sure not to leave a paper trail” —guy in the paper trail', 'Currently I am in russian mafia camp.', '', 'S-', '', '', '', '', '', ''),
-  ('Gack', 37, 'Gack', true, '', '', '', '', '', '', '', '', '', '', '', '')
+  ('Gack', 37, 'Gack', true, '', '', '', 'i would take a bullet for rohan', '', '', '', '', '', '', '', '')
 on conflict do nothing;
 
 insert into public.games (

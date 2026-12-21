@@ -7,9 +7,14 @@ const BASE = String(SUPABASE_URL || "").trim().replace(/\/+$/, "");
 const KEY = String(SUPABASE_PUBLISHABLE_KEY || "").trim();
 const SESSION_KEY = "botc.supabase.session";
 const BUCKET = "media";
+// Members sign in with a username. Supabase Auth needs an email, so a
+// username maps to <username>@MEMBER_DOMAIN (an address that never receives
+// mail). Anything containing "@" is used as a plain email.
+export const MEMBER_DOMAIN = "members.thepsipress.com";
 const PAGE = 1000;
 
 export const supabaseEnabled = Boolean(BASE && KEY) && !isSecretKey(KEY);
+export const projectUrl = BASE;
 if (BASE && KEY && !supabaseEnabled) {
   console.error("supabase-config.js holds a secret key. Use the publishable (anon) key instead; the site stays read-only until then.");
 }
@@ -31,7 +36,20 @@ export function currentUser() {
   return session?.user || null;
 }
 
-export async function signIn(email, password) {
+export function loginEmail(username) {
+  const value = String(username || "").trim().toLowerCase();
+  if (value.includes("@")) return value;
+  if (!/^[a-z0-9._-]+$/.test(value)) throw new SupabaseError("Usernames use letters, numbers, dots, dashes and underscores.", 400);
+  return `${value}@${MEMBER_DOMAIN}`;
+}
+
+export function usernameOf(user) {
+  const email = String(user?.email || "");
+  return email.endsWith(`@${MEMBER_DOMAIN}`) ? email.slice(0, -MEMBER_DOMAIN.length - 1) : email;
+}
+
+export async function signIn(username, password) {
+  const email = loginEmail(username);
   storeAuth(await request("/auth/v1/token?grant_type=password", { method: "POST", body: { email, password }, auth: false }));
   return session.user;
 }

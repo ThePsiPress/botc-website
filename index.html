@@ -5,12 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Psi Press · Blood on the Clocktower</title>
     <meta name="description" content="Ratings, Aura, tier lists and every game played by Psi Press, Hyde Park's most unserious Blood on the Clocktower group.">
-    <meta name="theme-color" content="#0c0a12">
+    <meta name="theme-color" content="#080508">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230c0a12' stroke='%23e8b860' stroke-width='3'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23e8b860' font-family='Georgia,serif'%3E%CE%A8%3C/text%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Figtree:wght@400;500;600;700&display=swap">
-    <link rel="stylesheet" href="styles.css?v=20261126">
+    <!-- Fonts load without blocking the first paint; text shows in fallback fonts until they arrive. -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&amp;family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&amp;family=Figtree:wght@400;500;600;700&amp;display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&amp;family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&amp;family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&amp;family=Figtree:wght@400;500;600;700&amp;display=swap"></noscript>
+    <!-- Open the data connection and fetch the script modules in parallel with the page. -->
+    <link rel="preconnect" href="https://uwjrepjegeljhrbpgvzy.supabase.co" crossorigin>
+    <link rel="modulepreload" href="app.js?v=20261221">
+    <link rel="modulepreload" href="ratings.js?v=20261122">
+    <link rel="modulepreload" href="supabase.js?v=20261126">
+    <link rel="modulepreload" href="supabase-config.js?v=20261126">
+    <link rel="stylesheet" href="styles.css?v=20261221">
   </head>
   <body>
     <svg class="sky-layer" id="skyLayer" aria-hidden="true" preserveAspectRatio="xMidYMid slice"></svg>
@@ -51,6 +60,7 @@
             <p class="hero-lead">Hyde Park’s most unserious Blood on the Clocktower group.</p>
             <div class="hero-actions">
               <a class="button button-gold" href="#rankings">Rankings</a>
+              <a class="button button-ghost" href="#players">Main cast</a>
               <a class="button button-ghost" href="#games">All games <span aria-hidden="true">→</span></a>
             </div>
           </div>
@@ -416,7 +426,7 @@
           </article>
           <article class="panel prose about-facts" id="aboutFacts"></article>
         </div>
-        <section class="panel prose method" aria-labelledby="methodTitle">
+        <section class="panel prose method editor-only" aria-labelledby="methodTitle">
           <h3 id="methodTitle">How the ratings work</h3>
           <ol class="method-steps">
             <li>
@@ -461,13 +471,66 @@ Evil player:  −K × wE × (S − P)      wE = N / (2 × #Evil)</pre>
           <p class="method-note">Travellers and Storytellers aren’t in the Win/Loss lists, so they aren’t rated.</p>
         </section>
       </section>
+
+      <!-- PRIVACY -->
+      <section class="view" data-view="privacy" aria-labelledby="privacyTitle">
+        <div class="page-head">
+          <h2 id="privacyTitle">Privacy</h2>
+          <p class="section-copy">Effective December 21, 2026.</p>
+        </div>
+        <article class="panel prose legal">
+          <h3>What this site shows</h3>
+          <p>The club's game records and what members add: names or display names, profile pictures, quotes, statuses, majors, ratings, records, storyteller grades, awards, events and photos. All of it is public.</p>
+          <h3>What we collect from visitors</h3>
+          <p>Nothing directly. There are no visitor accounts, analytics, ads or tracking cookies.</p>
+          <h3>Services that see your visit</h3>
+          <ul>
+            <li><strong>Vercel</strong> hosts the site and keeps standard server logs, such as IP address and browser, for security and operation.</li>
+            <li><strong>Supabase</strong> stores the site's data and photos, and your browser loads them from it.</li>
+            <li><strong>Google Fonts</strong> serves the typefaces, so Google receives your IP address when a page loads.</li>
+          </ul>
+          <p>Each handles that data under its own privacy policy.</p>
+          <h3>Members</h3>
+          <p>Member accounts are created by the club and use a username and password. Supabase stores passwords in hashed form. Signing in keeps a session token in your browser's local storage until you sign out. Uploaded files are linked to the account that uploaded them.</p>
+          <h3>Photos</h3>
+          <p>Uploaded photos are resized and re-saved, which removes embedded metadata such as GPS location.</p>
+          <h3>Changes and removal</h3>
+          <p>If you appear on the site and want something corrected or removed, email <a href="mailto:uchicagopsipress@gmail.com">uchicagopsipress@gmail.com</a>.</p>
+          <h3>Children</h3>
+          <p>This site is not directed at children under 13.</p>
+          <h3>Updates</h3>
+          <p>Changes to this policy are posted here with a new effective date.</p>
+        </article>
+      </section>
+
+      <!-- TERMS -->
+      <section class="view" data-view="terms" aria-labelledby="termsTitle">
+        <div class="page-head">
+          <h2 id="termsTitle">Terms</h2>
+          <p class="section-copy">Effective December 21, 2026.</p>
+        </div>
+        <article class="panel prose legal">
+          <h3>About this site</h3>
+          <p>An unofficial fan site for the Ψ Press, a UChicago Blood on the Clocktower group. It is not affiliated with or endorsed by The Pandemonium Institute. Blood on the Clocktower is a trademark of The Pandemonium Institute.</p>
+          <h3>Content</h3>
+          <p>Ratings, grades, titles, awards and quotes are part of the club's running jokes, not serious assessments of anyone. Statistics are provided as is and may contain errors.</p>
+          <h3>Photos and images</h3>
+          <p>Photos, profile pictures and quotes belong to their creators. To have something removed, email <a href="mailto:uchicagopsipress@gmail.com">uchicagopsipress@gmail.com</a>.</p>
+          <h3>Member accounts</h3>
+          <p>Accounts are issued by the club. Keep your password private and post only content you have the right to share. The club may edit or remove content and accounts at any time.</p>
+          <h3>No warranty</h3>
+          <p>The site is provided as is, without warranties of any kind. The club is not liable for any loss arising from its use.</p>
+          <h3>Contact</h3>
+          <p><a href="mailto:uchicagopsipress@gmail.com">uchicagopsipress@gmail.com</a></p>
+        </article>
+      </section>
     </main>
 
     <footer class="site-footer">
       <p><span class="footer-mark">Ψ</span> Psi Press · Blood on the Clocktower · <span id="footerUpdated"></span></p>
-      <p class="footer-small">Blood on the Clocktower is a game by The Pandemonium Institute. This is an unofficial fan stats site.</p>
+      <p class="footer-links"><a href="#privacy">Privacy</a> · <a href="#terms">Terms</a> · <a href="mailto:uchicagopsipress@gmail.com">Contact</a></p>
       <p class="editor-bar" id="signInBar" hidden><button type="button" class="link-button" data-action="sign-in">Member sign-in</button></p>
-      <p class="editor-bar" id="editorBar" hidden>Signed in as <span id="editorEmail"></span> · <button type="button" class="link-button" id="signOutButton">Sign out</button></p>
+      <p class="editor-bar" id="editorBar" hidden>Signed in as <span id="editorName"></span> · <button type="button" class="link-button" id="signOutButton">Sign out</button></p>
     </footer>
 
     <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
@@ -525,7 +588,7 @@ Evil player:  −K × wE × (S − P)      wE = N / (2 × #Evil)</pre>
           <div><p class="eyebrow">Members</p><h2>Sign in</h2></div>
           <button class="icon-button" data-action="close-dialog" aria-label="Close" type="button">×</button>
         </div>
-        <label class="field field-block">Email<input id="signInEmail" type="email" autocomplete="username" required></label>
+        <label class="field field-block">Username<input id="signInUsername" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
         <label class="field field-block">Password<input id="signInPassword" type="password" autocomplete="current-password" required></label>
         <div class="dialog-actions">
           <span id="signInMessage" class="entry-message" role="status"></span>
@@ -750,6 +813,6 @@ Evil player:  −K × wE × (S − P)      wE = N / (2 × #Evil)</pre>
       </div>
     </template>
 
-    <script type="module" src="app.js?v=20261126"></script>
+    <script type="module" src="app.js?v=20261221"></script>
   </body>
 </html>
