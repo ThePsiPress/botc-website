@@ -251,7 +251,7 @@ function applyRuntimeMode() {
   els.eggButton.setAttribute("aria-label", els.eggButton.title);
   els.editorBar.hidden = !state.editor;
   els.signInBar.hidden = !state.databaseAvailable || Boolean(state.editor);
-  els.editorEmail.textContent = state.editor?.email || "";
+  els.editorName.textContent = state.editor ? db.usernameOf(state.editor) : "";
   document.querySelector('[data-nav="gallery"]').hidden = !state.photos.length && !state.editor;
   document.querySelector('[data-nav="events"]').hidden = !upcomingEvents().length && !state.editor;
 }
@@ -1951,20 +1951,20 @@ function requireEditor(next) {
   els.signInForm.reset();
   setMessage(els.signInMessage, "");
   els.signInDialog.showModal();
-  window.setTimeout(() => els.signInEmail.focus(), 0);
+  window.setTimeout(() => els.signInUsername.focus(), 0);
 }
 
 async function submitSignIn() {
-  const email = clean(els.signInEmail.value);
+  const username = clean(els.signInUsername.value);
   const password = els.signInPassword.value;
-  if (!email || !password) {
-    setMessage(els.signInMessage, "Email and password required.", true);
+  if (!username || !password) {
+    setMessage(els.signInMessage, "Username and password required.", true);
     return;
   }
   els.signInSubmit.disabled = true;
   setMessage(els.signInMessage, "Signing in…");
   try {
-    const user = await db.signIn(email, password);
+    const user = await db.signIn(username, password);
     if (!await db.isEditor()) {
       await db.signOut();
       setMessage(els.signInMessage, "This account isn't a member yet.", true);
@@ -1977,7 +1977,7 @@ async function submitSignIn() {
     state.afterSignIn = null;
     next?.();
   } catch (error) {
-    setMessage(els.signInMessage, /invalid login credentials/i.test(error.message) ? "Wrong email or password." : error.message, true);
+    setMessage(els.signInMessage, /invalid login credentials/i.test(error.message) ? "Wrong username or password." : error.message, true);
   } finally {
     els.signInSubmit.disabled = false;
   }

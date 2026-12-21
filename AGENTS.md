@@ -25,7 +25,7 @@ Files: `supabase/setup.sql` (schema, permissions, storage bucket; safe to re-run
 Setup for a new project:
 
 1. Create a Supabase project. SQL Editor: run `supabase/setup.sql`, then `supabase/seed.sql`.
-2. Authentication -> Users -> Add user -> Create new user for each member (email + password, auto-confirm). Then in SQL: `select private.add_editor('their@email');` (`private.remove_editor` undoes it). To make every existing account a member at once: `insert into private.editors (user_id) select id from auth.users on conflict do nothing;` (only safe while sign-ups are off). There is no in-site password change or reset; passwords are managed in the Supabase dashboard.
+2. Authentication -> Users -> Add user -> Create new user for each member: email `<username>@members.thepsipress.com`, a password, Auto Confirm User. Then in SQL: `select private.add_editor('<username>@members.thepsipress.com');` (`private.remove_editor` undoes it). Members sign in on the site with just the username (see Members). To make every existing account a member at once: `insert into private.editors (user_id) select id from auth.users on conflict do nothing;` (only safe while sign-ups are off). There is no in-site password change or reset; passwords are managed in the Supabase dashboard.
 3. Authentication -> Sign In / Providers: turn off "Allow new users to sign up". (Accounts not in `private.editors` cannot edit anyway.)
 4. Project Settings -> API: put the Project URL and the publishable key (or legacy anon key) in `supabase-config.js`. Never a secret / service_role key; `supabase.js` refuses one.
 
@@ -53,6 +53,8 @@ Vercel builds from `main` (production: `https://www.thepsipress.com/`; each PR a
 GitHub Pages is legacy. The repo's Pages setting still deploys `main` from the branch root to `https://thepsipress.github.io/botc-website/` until it is turned off (Settings -> Pages). The old `.github/workflows/pages.yml` was removed in 2026-11: it failed on every run (`deploy-pages` could not see the artifact `upload-pages-artifact` had just uploaded in the same job) and duplicated the branch deploy.
 
 ## Members (editors)
+
+Sign-in is username + password (2026-12). Supabase Auth only supports email/phone logins, so `supabase.js` maps a username to `<username lowercased>@members.thepsipress.com` (`MEMBER_DOMAIN`, `loginEmail()`); input containing `@` is used as a plain email. Usernames may use letters, digits, `.`, `_`, `-`. The footer shows the username (`usernameOf()`). As of 2026-12 the only account is `Admin` (`admin@members.thepsipress.com`); passwords live only in Supabase and are never committed. The editors list stays so more member accounts can be added later.
 
 The footer's "Member sign-in" link (shown when Supabase is connected) opens the sign-in dialog. The round `ST` button does the same and then opens the game entry dialog. Once signed in, controls marked `.editor-only` appear (hidden by CSS unless `body.is-editor`): Edit/Delete in game popups, Edit profile in player popups, Add player, Edit grades, Add/Edit event, Upload photos, caption/date/delete in the photo viewer. The footer shows "Signed in as … · Sign out". Clicks on `[data-action]` go through one delegated handler (`runAction`).
 
