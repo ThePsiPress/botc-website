@@ -1176,7 +1176,7 @@ body[data-view="home"] .blood-moon { opacity: 0; }
 .moon-halo { animation: smoulder 9s ease-in-out infinite; }
 @keyframes smoulder { 0%, 100% { opacity: 0.55; } 50% { opacity: 0.9; } }
 
-.site-header { background: rgba(8, 5, 8, 0.86); }
+.site-header { background: rgba(8, 5, 8, 0.86); border-bottom: 2px solid #8a1422; box-shadow: 0 2px 16px rgba(163, 25, 42, 0.35); }
 .brand-mark { filter: drop-shadow(0 0 8px rgba(163, 25, 42, 0.7)); }
 .nav-link:hover { background: var(--blood-soft); }
 .nav-link.is-active {
