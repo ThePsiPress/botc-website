@@ -833,9 +833,9 @@ function renderRivalry(day, night) {
     <table class="tape">
       <thead>
         <tr>
-          <th scope="col" class="tape-day"><span class="tape-name">${escapeHtml(day.name)}${avatar(day.name, 32)}</span></th>
+          <th scope="col" class="tape-day"><a class="tape-name" href="#player/${encodeURIComponent(day.name)}" data-player="${escapeHtml(day.name)}" title="Open ${escapeHtml(day.name)}'s profile">${escapeHtml(day.name)}${avatar(day.name, 32)}</a></th>
           <th scope="col"><span class="visually-hidden">Stat</span></th>
-          <th scope="col" class="tape-night"><span class="tape-name">${avatar(night.name, 32)}${escapeHtml(night.name)}</span></th>
+          <th scope="col" class="tape-night"><a class="tape-name" href="#player/${encodeURIComponent(night.name)}" data-player="${escapeHtml(night.name)}" title="Open ${escapeHtml(night.name)}'s profile">${avatar(night.name, 32)}${escapeHtml(night.name)}</a></th>
         </tr>
       </thead>
       <tbody>
