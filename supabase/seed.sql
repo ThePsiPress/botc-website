@@ -15,7 +15,7 @@ Some awareness of votes/solving', 'Does not share info
 Does not influence town
 Underutilizes powerful roles
 Doesn''t really worldbuild'),
-  ('Alexandra', 1, 'Alexandra', true, '', 'Applied Mathematics and Economics', '你沒有 concrete evidence', 'Its derivative is in fact itself…what does it mean?', '', 'B', 'B', 'A', 'C', '+', 'Plays most roles fairly competently
+  ('Alexandra', 1, 'Alexandra', true, '', 'Applied Mathematics and Economics', '你沒有 concrete evidence', 'Its derivative is in fact itself…what does it mean?', '', 'B+', 'B', 'A', 'C', '+', 'Plays most roles fairly competently
 Stays under the radar as evil
 Does a little bit of worldbuilding
 Smart player as Demon', 'Doesn''t influence town
@@ -28,14 +28,14 @@ Attempts to worldbuild and build larger theories
 Some decent instincts', 'Can miss small rule details
 Could do stronger/more rigorous deductions'),
   ('Carlos', 5, 'Carlos', false, '', '', '', '', '', '', '', '', '', '', '', ''),
-  ('Filippos', 6, 'Filippos', true, '', 'Applied Mathematics', 'valentinesdaybaitingwithmyplatoniccompanion', 'I’m sorry to tell you that Wittgenstein says you’re not real.', '', '', '', '', '', '', '', ''),
+  ('Filippos', 6, 'Filippos', true, '', 'Applied Mathematics', 'valentinesdaybaitingwithmyplatoniccompanion', 'I’m sorry to tell you that Wittgenstein says you’re not real.', '', 'C', '', '', '', '', '', ''),
   ('Hanlei', 7, 'Hanlei', false, '', '', '', '', '', '', '', '', '', '+', '', ''),
-  ('Jasmine', 8, 'Jasmine', true, '', 'Anthropology and Linguistics', 'IIIIIIZAAAAAAYAAAAAA', 'Would you still love me if I was a bizcon major?', '', '', '', '', '', '', '', ''),
-  ('Josh', 9, 'Josh', true, '', 'Mathematics and Physics', 'hatsune miku is hiding in your wifi', 'All my homies hate the Implicit Function Theorem.', '', '', '', '', '', '', '', ''),
-  ('Kate', 10, 'Kate', true, '', 'Mathematics and Creative Writing', '2 auspicious 2 furious', 'The trickle down economy is working its wonders.', '', 'B', 'B', 'C', 'D', '', 'Pretty good deductions and considers a wide net of possibilities
+  ('Jasmine', 8, 'Jasmine', true, '', 'Anthropology and Linguistics', 'IIIIIIZAAAAAAYAAAAAA', 'Would you still love me if I was a bizcon major?', '', 'B', '', '', '', '', '', ''),
+  ('Josh', 9, 'Josh', true, '', 'Mathematics and Physics', 'hatsune miku is hiding in your wifi', 'All my homies hate the Implicit Function Theorem.', '', 'D', '', '', '', '', '', ''),
+  ('Kate', 10, 'Kate', true, '', 'Mathematics and Creative Writing', '2 auspicious 2 furious', 'The trickle down economy is working its wonders.', '', 'B-', 'B', 'C', 'D', '', 'Pretty good deductions and considers a wide net of possibilities
 Doesn''t make many silly mistakes', 'Doesn''t participate until she''s on the chopping block'),
   ('Marcus', 11, 'Marcus', false, '', '', '', '', '', '', '', '', '', '+', '', ''),
-  ('Natalie', 12, 'Natalie', true, '', 'Computer Science and Human Rights', 'implementing containerization', 'They’re so mean to me because I’m stupid.', '', 'C', 'C', 'C', 'S', '+', 'Good influence/participation in town
+  ('Natalie', 12, 'Natalie', true, '', 'Computer Science and Human Rights', 'implementing containerization', 'They’re so mean to me because I’m stupid.', '', 'C+', 'C', 'C', 'S', '+', 'Good influence/participation in town
 Understands the game fairly well
 Tries to solve the game', 'Needs to step up her deducing/piecing info together
 Pay attention to voting'),
@@ -46,7 +46,7 @@ Participates, world-builds, deduces
 Schemes well as evil
 Careful with voting', 'Sell stronger narratives as evil
 Can consider more edge cases as good'),
-  ('Ryan', 16, 'Ryan', true, '', 'Economics and Philosophy', 'plotting order 66 on the jedi’s wifi', 'I think free speech should be stifled.', '', 'A', 'S', 'A', 'B', '+', 'Good at building worlds, considering possibilities, examining all implications of info
+  ('Ryan', 16, 'Ryan', true, '', 'Economics and Philosophy', 'plotting order 66 on the jedi’s wifi', 'I think free speech should be stifled.', '', 'A+', 'S', 'A', 'B', '+', 'Good at building worlds, considering possibilities, examining all implications of info
 Uses abilities efficiently
 Willing to share info
 Good at being careful with voting', 'Doesn''t scheme/spread misinformation as evil
@@ -56,28 +56,28 @@ Involved in discussions around world-building
 Good at bluffing/reads well socially
 Follows evil plans with little communication/guidance', ''),
   ('Vincent', 18, 'Vincent', true, '', 'Mathematics and Computer Science', 'i have banana bread', 'so excited to take a class with peter may uwu', '', 'A', 'A', 'B', 'B', '', '', ''),
-  ('Will', 19, 'Will', true, '', 'Mathematics and Statistics', 'rip to succy :(', 'I’m already depressed…give me those ants.', '', '', '', '', '', '', '', ''),
-  ('Ziad', 20, 'Ziad', true, '', 'Mathematics and Computer Science', 'yare yare', 'Instructions unclear; I have become medium rare', '', '', '', '', '', '+', '', ''),
+  ('Will', 19, 'Will', true, '', 'Mathematics and Statistics', 'rip to succy :(', 'I’m already depressed…give me those ants.', '', 'C-', '', '', '', '', '', ''),
+  ('Ziad', 20, 'Ziad', true, '', 'Mathematics and Computer Science', 'yare yare', 'Instructions unclear; I have become medium rare', '', 'D+', '', '', '', '+', '', ''),
   ('Tyler', 21, 'Tyler', false, '', '', '', '', '', '', '', '', '', '', '', ''),
   ('August', 22, 'August', false, '', '', '', '', '', '', '', '', '', '', '', ''),
   ('Sara', 23, 'Sara', false, '', '', '', '', '', '', '', '', '', '', '', ''),
-  ('Carina', 24, 'Carina', true, '', 'Political Science', 'all quiet on the frontal lobe', 'What if I told you I’m not actually Carina', '', 'B', 'A', 'B', 'B', '', 'Active and vocal participant
+  ('Carina', 24, 'Carina', true, '', 'Political Science', 'all quiet on the frontal lobe', 'What if I told you I’m not actually Carina', '', 'A-', 'A', 'B', 'B', '', 'Active and vocal participant
 Good at scheming and considering lots of possibilities
 Can use her info to solve', 'Can miss small rule details
 Needs a bit more flexibility on her schemes'),
-  ('Morgan', 25, 'Morgan', false, '', '', '', '', '', '', '', '', '', '', '', ''),
+  ('Morgan', 25, 'Morgan', true, '', '', '', '', '', '', '', '', '', '', '', ''),
   ('Purpleline', 26, 'Purpleline', false, '', '', '', '', '', '', '', '', '', '', '', ''),
   ('Spencer', 27, 'Spencer', false, '', '', '', '', '', '', '', '', '', '', '', ''),
   ('Karen', 28, 'Karen', false, '', '', '', '', '', '', '', '', '', '', '', ''),
   ('Rebecca', 29, 'Rebecca', false, '', '', '', '', '', '', '', '', '', '', '', ''),
   ('Yaran', 30, 'Yaran', false, '', '', '', '', '', '', '', '', '', '', '', ''),
-  ('Wendell', 31, 'Wendell', true, '', 'Chemistry', 'sexy dead fish', 'I’ll charm the committee with cold hard cash and my refreshing aegyo.', '', 'C', 'C', 'B', 'B', '', '', ''),
+  ('Wendell', 31, 'Wendell', true, '', 'Chemistry', 'sexy dead fish', 'I’ll charm the committee with cold hard cash and my refreshing aegyo.', '', 'B-', 'C', 'B', 'B', '', '', ''),
   ('Joy', 32, 'Joy', false, '', '', '', '', '', '', '', '', '', '', '', ''),
   ('Jack', 33, 'Jack', false, '', '', '', '', '', '', '', '', '', '', '', ''),
   ('Izzy', 34, 'Izzy', false, '', '', '', '', '', '', '', '', '', '', '', ''),
-  ('Chris', 35, 'Chris', true, '', 'Computational Biology', 'baby Saja', 'Do they explain the yaoi', '', '', '', '', '', '', '', ''),
-  ('Pavlik', 36, 'Pavlik', true, '', 'Mathematics (?)', '“make sure not to leave a paper trail” —guy in the paper trail', 'Currently I am in russian mafia camp.', '', '', '', '', '', '', '', ''),
-  ('Gack', 37, 'Gack', false, '', '', '', '', '', '', '', '', '', '', '', '')
+  ('Chris', 35, 'Chris', true, '', 'Computational Biology', 'baby Saja', 'Do they explain the yaoi', '', 'C', '', '', '', '', '', ''),
+  ('Pavlik', 36, 'Pavlik', true, '', 'Mathematics (?)', '“make sure not to leave a paper trail” —guy in the paper trail', 'Currently I am in russian mafia camp.', '', 'S-', '', '', '', '', '', ''),
+  ('Gack', 37, 'Gack', true, '', '', '', '', '', '', '', '', '', '', '', '')
 on conflict do nothing;
 
 insert into public.games (

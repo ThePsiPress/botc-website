@@ -257,25 +257,25 @@
       <section class="view" data-view="players" aria-labelledby="playersTitle">
         <div class="page-head page-head-row">
           <div>
-            <h2 id="playersTitle">Players</h2>
+            <h2 id="playersTitle">Main roster</h2>
           </div>
           <div class="toolbar">
             <label class="field">Search<input id="playerSearch" type="search" placeholder="Name or character" autocomplete="off"></label>
             <label class="field">Sort
               <select id="playerSort">
+                <option value="name">Name</option>
                 <option value="elo">Elo</option>
                 <option value="aura">Aura</option>
                 <option value="games">Games played</option>
                 <option value="winRate">Win rate</option>
                 <option value="recent">Most recent</option>
-                <option value="name">Name</option>
               </select>
             </label>
             <button class="button button-ghost editor-only" type="button" data-action="add-player">Add player</button>
           </div>
         </div>
         <div id="coreGrid" class="profile-grid"></div>
-        <h3 class="subhead" id="othersHead">Everyone else</h3>
+        <h3 class="subhead" id="othersHead">Rotating players</h3>
         <div id="othersGrid" class="chip-cloud others-grid"></div>
       </section>
 

@@ -77,6 +77,9 @@ const GRADE_FIELDS = [
   { key: "evilSkill", label: "Evil" },
   { key: "gameImpact", label: "Game impact" },
 ];
+// Profile pictures shipped with the site (photos/players/<name key>.jpg). An
+// uploaded photo (players.photo_path) takes precedence.
+const BUNDLED_PHOTOS = new Set(["aden", "alexandra", "anika", "asher", "carina", "chris", "filippos", "gack", "jasmine", "josh", "kate", "morgan", "natalie", "pavlik", "rohan", "ryan", "vic", "vincent", "wendell", "will", "ziad"]);
 const GRADE_OPTIONS = ["S+", "S", "S-", "A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "D-", "F"];
 const MINUS = "−";
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1013,7 +1016,7 @@ function renderRoster() {
   const rest = people.filter(item => !item.prof?.core);
   els.coreGrid.innerHTML = core.map(profileCard).join("");
   els.othersGrid.innerHTML = rest.map(({ s, p }) => `<span class="chip ${legendClass(s.player)}" role="button" tabindex="0" data-player="${escapeHtml(s.player)}">${avatar(s.player, 28)}<span class="chip-text"><strong>${escapeHtml(displayName(s.player))}</strong><small>${escapeHtml(recordLine(s, p))}</small></span>${p?.rated ? `<span class="chip-value">${fmtInt(p.chess)}</span>` : ""}</span>`).join("");
-  els.othersHead.hidden = !rest.length || !core.length;
+  els.othersHead.hidden = !rest.length;
   if (!people.length) els.coreGrid.innerHTML = `<p class="empty-state">No players match “${escapeHtml(query)}”.</p>`;
 }
 
@@ -1049,8 +1052,15 @@ function displayName(name) {
   return profileOf(name)?.displayName || name;
 }
 
+function photoUrl(name) {
+  const uploaded = db.mediaUrl(profileOf(name)?.photoPath);
+  if (uploaded) return uploaded;
+  const key = nameKey(name);
+  return BUNDLED_PHOTOS.has(key) ? `photos/players/${key}.jpg` : "";
+}
+
 function avatar(name, size = 40) {
-  const url = db.mediaUrl(profileOf(name)?.photoPath);
+  const url = photoUrl(name);
   return url
     ? `<img class="avatar" src="${escapeHtml(url)}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async">`
     : sigilSvg(name, size);
