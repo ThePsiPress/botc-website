@@ -684,6 +684,12 @@ function resolveAlignment(game, name, role, result) {
   return "";
 }
 
+// Character records count a character once per game and team: five Legion winning
+// together is one Legion win, not five. Player records are unaffected.
+function onePerGame(entries) {
+  return [...new Map(entries.map(entry => [`${entry.game.id}|${entry.role}|${entry.alignment}`, entry])).values()];
+}
+
 function roleAlignment(role) {
   if (GOOD_ROLES.has(role)) return "Good";
   if (EVIL_ROLES.has(role)) return "Evil";
@@ -1429,11 +1435,12 @@ function renderLookup() {
   }
   if (role) {
     const entries = state.stats.flatMap(s => s.history.filter(entry => entry.role === role && !entry.isTraveler).map(entry => ({ ...entry, name: s.player })));
-    const wins = entries.filter(entry => entry.result === "Win").length;
-    const good = entries.filter(entry => entry.alignment === "Good");
-    const evil = entries.filter(entry => entry.alignment === "Evil");
+    const played = onePerGame(entries);
+    const wins = played.filter(entry => entry.result === "Win").length;
+    const good = played.filter(entry => entry.alignment === "Good");
+    const evil = played.filter(entry => entry.alignment === "Evil");
     const playedBy = countBy(entries.map(entry => entry.name));
-    els.statisticsResults.innerHTML = lookupCard(`The ${escapeHtml(role)}`, entries.length, wins, entries.length - wins, ratio(wins, entries.length), ratio(good.filter(e => e.teamResult === "Win").length, good.length), ratio(evil.filter(e => e.teamResult === "Win").length, evil.length))
+    els.statisticsResults.innerHTML = lookupCard(`The ${escapeHtml(role)}`, played.length, wins, played.length - wins, ratio(wins, played.length), ratio(good.filter(e => e.teamResult === "Win").length, good.length), ratio(evil.filter(e => e.teamResult === "Win").length, evil.length))
       + `<div class="chip-cloud">${[...playedBy.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([who, count]) => `<span class="chip chip-small" role="button" tabindex="0" data-player="${escapeHtml(who)}">${avatar(who, 20)}<span class="chip-text"><strong>${escapeHtml(who)}</strong></span><span class="chip-value">${count}</span></span>`).join("")}</div>`;
     return;
   }
@@ -1466,13 +1473,13 @@ function renderScriptBreakdown() {
 
 function renderRoleBreakdown() {
   const roles = new Map();
-  state.stats.forEach(s => s.history.forEach(entry => {
-    if (!entry.role || entry.isTraveler) return;
+  const seats = state.stats.flatMap(s => s.history.filter(entry => entry.role && !entry.isTraveler));
+  onePerGame(seats).forEach(entry => {
     const item = roles.get(entry.role) || { role: entry.role, count: 0, wins: 0, alignment: roleAlignment(entry.role) || entry.alignment };
     item.count += 1;
     if (entry.result === "Win") item.wins += 1;
     roles.set(entry.role, item);
-  }));
+  });
   const list = [...roles.values()].sort((a, b) => b.count - a.count || a.role.localeCompare(b.role)).slice(0, 24);
   const max = list[0]?.count || 1;
   els.roleBreakdown.innerHTML = list.map(item => `
