@@ -54,6 +54,11 @@ const EVIL_ROLES = new Set([
   "Psychopath", "Scarlet Woman", "Spy", "Summoner", "Vizier", "Widow", "Witch", "Wizard", "Wraith", "Xaan",
 ]);
 
+// Typed variants of a known character ("pit-hag", "Devil’s Advocate") are that character.
+const roleSpelling = value => value.toLowerCase().replace(/[^a-z]/g, "");
+const ROLE_NAMES = new Map([...TRAVELER_ROLES, ...GOOD_ROLES, ...EVIL_ROLES].map(role => [roleSpelling(role), role]));
+const roleName = value => ROLE_NAMES.get(roleSpelling(clean(value))) || clean(value);
+
 // Alignment for traveller rows that are not in the Win/Loss lists.
 const SEEDED_TRAVELER_ALIGNMENT = {
   "1/25/26|Kate|Barista": "Good",
@@ -256,7 +261,8 @@ async function loadSiteData() {
 }
 
 function withAwards(game) {
-  return { ...game, mangoNectar: game.mangoNectar || [], mushroomElixir: game.mushroomElixir || [] };
+  const roles = Object.fromEntries(Object.entries(game.roles || {}).map(([name, role]) => [name, roleName(role)]));
+  return { ...game, roles, mangoNectar: game.mangoNectar || [], mushroomElixir: game.mushroomElixir || [] };
 }
 
 function setProfiles(list) {
@@ -672,13 +678,16 @@ function getPlayerEntry(game, name) {
   return { active, role, isTraveler, listedResult, result: listedResult || teamResult, teamResult, alignment };
 }
 
+// Win/Loss decides the team, as in the rating engine, so characters that change
+// alignment (Politician, Goon, Mezepheles...) count for the side they ended on.
+// Overrides and the character's usual team only cover unlisted seats (travellers).
 function resolveAlignment(game, name, role, result) {
+  if (result === "Win") return game.outcome;
+  if (result === "Loss") return oppositeOutcome(game.outcome);
   const override = game.alignmentOverrides?.[name];
   if (override === "Good" || override === "Evil") return override;
   const seeded = SEEDED_TRAVELER_ALIGNMENT[`${game.date}|${name}|${role}`];
   if (seeded) return seeded;
-  if (result === "Win") return game.outcome;
-  if (result === "Loss") return oppositeOutcome(game.outcome);
   if (GOOD_ROLES.has(role)) return "Good";
   if (EVIL_ROLES.has(role)) return "Evil";
   return "";
@@ -2314,7 +2323,7 @@ function addParticipantRow(data = {}) {
   });
   node.querySelector('[data-field="alignment"]').addEventListener("change", () => {
     node.dataset.alignmentManual = node.querySelector('[data-field="alignment"]').value === "auto" ? "false" : "true";
-    updateParticipantResult(node);
+    updateParticipantResult(node, { force: true });
   });
   node.querySelector('[data-field="result"]').addEventListener("change", () => { node.dataset.resultManual = "true"; });
   els.participantRows.append(node);
@@ -2324,7 +2333,7 @@ function addParticipantRow(data = {}) {
 }
 
 function updateParticipantAlignmentFromRole(row) {
-  const role = clean(row.querySelector('[data-field="role"]').value);
+  const role = roleName(row.querySelector('[data-field="role"]').value);
   const alignment = row.querySelector('[data-field="alignment"]');
   if (row.dataset.alignmentManual === "true") return;
   alignment.value = TRAVELER_ROLES.has(role) ? "Good" : roleAlignment(role) || "auto";
@@ -2342,7 +2351,7 @@ function updateAllParticipantResults() {
 }
 
 function resolveEntryAlignment(row) {
-  const role = clean(row.querySelector('[data-field="role"]').value);
+  const role = roleName(row.querySelector('[data-field="role"]').value);
   const alignmentValue = row.querySelector('[data-field="alignment"]').value;
   if (alignmentValue !== "auto") return alignmentValue;
   return roleAlignment(role) || "Good";
@@ -2352,7 +2361,7 @@ function readParticipants() {
   return [...els.participantRows.querySelectorAll(".participant-row")]
     .map(row => ({
       name: clean(row.querySelector('[data-field="name"]').value),
-      role: clean(row.querySelector('[data-field="role"]').value),
+      role: roleName(row.querySelector('[data-field="role"]').value),
       alignmentValue: row.querySelector('[data-field="alignment"]').value,
       resultValue: row.querySelector('[data-field="result"]').value,
       resolved: resolveEntryAlignment(row),
