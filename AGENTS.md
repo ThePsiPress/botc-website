@@ -113,6 +113,7 @@ Verification: every per-game value (team averages, P, changes, cap), every playe
 
 Role-based stats (games, travels, wins, losses, Good/Evil splits, frequencies, Demon games, storyteller count) are derived in `app.js` (`computeStats`):
 
+- Character records (Stats lookup and Most-played characters) count a character once per game and team (`onePerGame()`), so five Legion winning together is one Legion win; the same applies to Riot, Village Idiot and any other duplicate. The lookup's player chips and all player records still count each player.
 - Normal games count players with non-`n/a` roles, excluding traveller roles, which are counted separately as Good/Evil travels.
 - A player's team comes from the Win/Loss lists first, then from role alignment (`GOOD_ROLES` / `EVIL_ROLES`) only when they are not listed. `SEEDED_TRAVELER_ALIGNMENT` fixes the alignment of unlisted traveller rows.
 - These match the workbook's Player Stats tab except three loss counts where the sheet itself is inconsistent (Chris, Pavlik and Ren: the sheet's wins plus losses do not equal games played). The site's numbers agree with the Elo engine.
