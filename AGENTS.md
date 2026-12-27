@@ -115,7 +115,8 @@ Role-based stats (games, travels, wins, losses, Good/Evil splits, frequencies, D
 
 - Character records (Stats lookup and Most-played characters) count a character once per game and team (`onePerGame()`), so five Legion winning together is one Legion win; the same applies to Riot, Village Idiot and any other duplicate. The lookup's player chips and all player records still count each player.
 - Normal games count players with non-`n/a` roles, excluding traveller roles, which are counted separately as Good/Evil travels.
-- A player's team comes from the Win/Loss lists first, then from role alignment (`GOOD_ROLES` / `EVIL_ROLES`) only when they are not listed. `SEEDED_TRAVELER_ALIGNMENT` fixes the alignment of unlisted traveller rows.
+- A player's team comes from the Win/Loss lists first (the same reading as the rating engine, so Politician, Goon, Mezepheles and other alignment changes count for the side the player ended on). `alignmentOverrides`, `SEEDED_TRAVELER_ALIGNMENT` and role alignment (`GOOD_ROLES` / `EVIL_ROLES`) only apply to unlisted seats. In the entry dialog, changing a seat's alignment by hand resets its result to match.
+- Each seat stores one character, so mid-game changes (Fang Gu jump, Pit-Hag, Snake Charmer, Barber, Imp star-pass) count only for the character entered. Typed variants of a known character (case, hyphens, apostrophes) are read as that character (`roleName()`).
 - These match the workbook's Player Stats tab except three loss counts where the sheet itself is inconsistent (Chris, Pavlik and Ren: the sheet's wins plus losses do not equal games played). The site's numbers agree with the Elo engine.
 
 Known source-data issue: a few historical rows have role cells for players not listed in Win/Loss. The Games page Data QA panel lists them.
